@@ -61,6 +61,26 @@
 > tem um produto chamado **"Beto"** — assistente gratuito de clima/safra via WhatsApp,
 > lançado em 2025 — que ocupa o mesmo espaço do `bets[0]` do Stevi; a fonte primária
 > bloqueou leitura automatizada (403) nesta rodada, vale tentar de novo.
+>
+> **Sexta passada (2026-12-07) — 87 dias depois do fechamento do voo.** Zero mudou no
+> banco ou no produto desde 30/11 (ver `docs/intel/STATE.md`) — mesmos números, byte a
+> byte, sete dias depois. Feed do resumo matinal veio vazio de novo (mesmo JSON de
+> 22/08); cinco scouts, ~30 candidatos brutos; quatro lidos a fundo por analista (um
+> quinto, SoilGrids, verificado por teste direto, não por analista). **Três DISCUTIR, três
+> REGISTRAR, o resto DESCARTAR** — zero PROTOTIPAR, zero IMPLEMENTAR, oitava rodada
+> seguida sem spike. O lead de 30/11 (Beto/IMBR Agro) foi lido: a fonte do NAOKI
+> continua bloqueada (403, três tentativas, duas coberturas alternativas também
+> bloqueadas), mas o site oficial da IMBR Agro abriu e confirma o Beto ativo desde
+> jul/2025 — o NAOKI parece ser produto B2B derivado (risco de crédito/seguro), não o
+> Beto evoluindo. Achado técnico verificado nesta rodada, não vindo de busca: a API
+> dinâmica do SoilGrids (`rest.isric.org/soilgrids/v2.0/properties/query`, a MESMA URL
+> que `api/_lib/tools/soil.ts` e o canário usam) segue fora do ar — testei direto, dois
+> timeouts (20s e 45s) — quase um mês depois do primeiro sinal (09/11). **O achado mais
+> importante da rodada não é de mercado nem de infra: são 11 pull requests semanais de
+> `/intel` abertas desde 14/set, nenhuma revisada ou mesclada** — confirmado via
+> `gh api .../pulls?state=open`. Esta é a quarta rodada consecutiva a registrar esse
+> número crescendo (30 itens em 02/11, 56 em 19/10, 13 PRs em 16/11) sem que nenhuma
+> tenha sido revisada desde então.
 
 ## Em aberto — precisa de decisão do Stefano
 
@@ -96,6 +116,15 @@ real em jogo.
 `README.md`, `docs/architecture/README.md`, `intel.config.json`) deixando a troca correr
 no automático da Google, ou vale um spike de ~2h comparando a transcrição do fixture de
 áudio existente no modelo novo antes disso — mesmo sem ninguém pra notar se piorar?
+
+**Atualização de 07/12:** a página oficial agora rotula 01/12 como "earliest possible
+date" (não confirma categoricamente que já aconteceu), mas dois threads do fórum oficial
+do Google AI (174 e 320+ respostas) relatam que `gemini-2.5-pro` e `gemini-2.5-flash` já
+desapareceram do seletor do AI Studio — indício de transição silenciosa em curso, não
+confirmação. Achado novo e separado: a página de pricing do AI Studio mostra que os
+modelos-destino do reroteamento (`gemini-3.8-flash`, `gemini-3.6-flash`) **dobram de
+preço em 01/01/2027**. Isso não muda a pergunta acima nem o veredito — só soma pressão de
+custo futura ao mesmo hiato, caso a troca realmente já tenha começado.
 
 ---
 
@@ -157,20 +186,116 @@ sinal ausente, ou outra coisa?
 
 ---
 
+### [DISCUTIR 10/15] A API do SoilGrids está fora do ar há quase um mês — verificado direto, não por notícia
+**Data:** 2026-12-07 · **Eixos:** P3 A1 D2 E2 L2
+**Fonte primária:** teste direto contra `rest.isric.org` (não há release ou post oficial
+confirmando a causa ou previsão de volta)
+
+**O que é:** chamei a URL exata que `api/_lib/tools/soil.ts:12` e o canário
+(`api/_lib/canary.ts:125`) usam —
+`https://rest.isric.org/soilgrids/v2.0/properties/query?lon=...&lat=...&property=phh2o&depth=0-5cm&value=mean`
+— e recebi timeout em duas tentativas (20s e 45s). A página estática raiz
+(`rest.isric.org/`) responde normalmente e não mostra nenhum banner de indisponibilidade;
+o FAQ do ISRIC menciona "pausa do serviço REST" sem prazo. A rodada de 09/11 já tinha
+sinalizado isso por leitura de notícia; esta rodada confirma por teste direto contra o
+endpoint real, quase um mês depois, sem sinal de melhora.
+
+**Por que toca este projeto:** SoilGrids é uma das cinco fontes externas que compõem a
+"montagem" que é o produto (ver posicionamento no flight plan) — dado de solo real
+entrando no prompt em vez de o LLM alucinar. É também um dos sete probes do canário; se
+o canário roda de verdade, está reportando esse check como falho há um mês, silenciosamente,
+porque não há alerta configurado para probe individual (só agregado) e ninguém está
+olhando o canário com o projeto dormente.
+
+**Por que isso não vira PROTOTIPAR:** trocar a fonte de dado de solo é uma decisão de
+arquitetura (qual fonte, qual contrato, qual custo), não um spike de 2 semanas, e não há
+produtor usando o recurso de solo agora para sentir a falta. Capacidade pura — mesma trava
+da `verdict_note`.
+
+**A pergunta:** vale um e-mail pro suporte do ISRIC perguntando prazo de volta (5 minutos,
+zero código), ou isso só importa de verdade quando/se o produto reabrir — e até lá o
+canário continua reportando vermelho por um canal que ninguém está lendo?
+
+---
+
+### [DISCUTIR 11/15] Pipeline de pós-processamento de voz agrícola bate direto no known_gap de transcrição nunca medida
+**Data:** 2026-12-07 · **Eixos:** P2 A2 D2 E3 L2
+**Fonte primária:** [arXiv 2609.20504 — FarmerChat voice pipeline](https://arxiv.org/abs/2609.20504)
+
+**O que é:** pipeline modular de **pós-processamento** sobre qualquer ASR pronto (testado
+sobre 3 ASRs em nuvem e 1 on-device), usado pelo FarmerChat (Digital Green) em
+hindi/telugu/odia: realce de áudio, diarização com seleção de falante-alvo, correção por
+léxico agrícola ponderado (18 mil termos, casamento fonético específico de escritas
+indicas) e um gate final de confiança. Resultado em ~2.700 clipes revisados por humano:
+-16% a -23% de WER nos ASRs em nuvem, -5% no on-device, -32% a -42% em gravações
+multi-falante. **Código aberto e verificado** (`github.com/aakashdg/agri-voice-pipeline`,
+MIT) com léxico/corretor/métrica reais, não só anúncio.
+
+**Por que toca este projeto:** o `intel.config.json` já documenta que ninguém mediu a
+qualidade de transcrição de voz PT-BR de produtor rural em nenhum modelo — nem no atual
+(`gemini-2.5-flash` via `api/_lib/transcribe.ts`), nem em alternativas mais baratas. É um
+known_gap real, não hipotético. O mecanismo do paper (pós-processamento sem retreinar o
+ASR base) é portável em princípio, mas o motor fonético é desenhado para escritas
+indicas — não é plug-and-play em português, e não existe corpus de ÁUDIO PT-BR de roça
+pra testar (`knowledge/goldenset/goldenset.jsonl` é texto, não voz).
+
+**Por que isso não vira PROTOTIPAR:** o score bruto (11/15) bateria PROTOTIPAR, mas não
+há produtor ativo gerando voz nem corpus de áudio pra medir antes/depois — mesma trava
+que travou o item do Gemini shutdown. Sem produtor, o spike não teria contra o que medir.
+
+**A pergunta:** quando o produto reabrir com voz real de produtor de novo, vale parar um
+ciclo pra montar um golden de ÁUDIO PT-BR de roça (hoje só existe em texto) antes de
+decidir se vale portar a ideia pra `api/_lib/transcribe.ts` — ou isso é esforço
+prematuro sem volume de voz real que justifique construir um léxico do zero?
+
+---
+
+### [DISCUTIR 8/15] O Beto da IMBR Agro confirmado ativo desde jul/2025 — e agora alimenta um produto B2B de risco de crédito/seguro
+**Data:** 2026-12-07 · **Eixos:** P2 A1 D2 E1 L2
+**Fonte primária:** [IMBR Agro](https://www.imbragro.com.br) · fonte secundária (bloqueada,
+só resumo de busca): [PwC Agtech Innovation News — NAOKI](https://www.pwc.com.br/pt/consultoria/agtech-innovation/agtech-innovation-news/materias/2026/IMBR-Agro-lanca-NAOKI-agente-de-IA-para-analise-de-risco-agricola.html)
+
+**O que é:** o "Beto" (lead da rodada de 30/11) é confirmado, pelo site oficial da IMBR
+Agro, como assistente gratuito por WhatsApp desde jul/2025 — sem login, sem app, devolve
+janela de plantio (ZARC), chuva acumulada e estimativa de safra em ~1 minuto. A empresa
+lançou em jun/2026 o "NAOKI", camada B2B que cruza ERA5/CHIRPS/ZARC/IBGE para risco de
+crédito/seguro rural — a fonte que descreve o NAOKI (PwC) bloqueou leitura automatizada em
+três tentativas, incluindo duas coberturas alternativas; os números específicos do NAOKI
+(25 milhões de hectares avaliados) vêm só de resumo de busca, não de leitura direta. A
+própria página da IMBR Agro hoje só expõe o Beto ao produtor — nenhuma página pública para
+o NAOKI, o que sugere produto B2B separado, não o Beto "evoluindo".
+
+**Por que toca este projeto:** Beto ocupa exatamente o espaço do `bets[0]` (WhatsApp
+grátis, sem app, dado climático/safra pro produtor) — concorrente estabelecido, rodando
+há mais de um ano, não notícia de ciclo. E o movimento Beto→NAOKI (grátis no topo,
+monetização B2B em crédito/seguro) é o mesmo que a Fase C (gated) do plano PRONAF do
+próprio Stevi (`.claude/plans/2026-07-16-pronaf-report/README.md`) cogitava para
+cooperativa/banco — um incumbente já está executando esse movimento; o Stevi tinha só um
+plano guardado, sem código correspondente.
+
+**Por que isso não vira PROTOTIPAR:** é leitura de mercado/posicionamento, não um
+mecanismo replicável em spike de 2 semanas, e o projeto está sem ciclo de build ativo.
+
+**A pergunta:** com o Stevi dormente há 87 dias e o flight plan fechado em MATAR/PIVOTAR
+qualitativo, o Beto/NAOKI muda alguma coisa prática na decisão sobre o que vem depois —
+ou é só mais um data point pro Arquivo porque a decisão de dormência já está tomada?
+
+---
+
 ## Fila de trabalho
 
-_vazio — nada passou de PROTOTIPAR/IMPLEMENTAR nesta rodada. Sétima rodada seguida (24/08,
-31/08, 07/09, 30/11) sem spike na campanha._
+_vazio — nada passou de PROTOTIPAR/IMPLEMENTAR nesta rodada. Oitava rodada seguida (24/08,
+31/08, 07/09, 30/11, 07/12) sem spike na campanha._
 
 A `verdict_note` deste projeto exige que PROTOTIPAR e IMPLEMENTAR ajudem a **conversar com
-produtor** ou a **disparar alerta**. Dos 21 itens lidos a fundo em 30/11, os dois de maior
-score (Gemini shutdown e KrishokTech, ambos 10/15) bateriam PROTOTIPAR pelo bruto — mas os
-dois travam em DISCUTIR: o primeiro porque não há produtor pra sentir uma mudança de
-transcrição, o segundo porque é capacidade pura de compliance sem produtor pra testar. Nesta
-rodada isso importa mais que nunca: o voo fechou há 80 dias com veredito MATAR/PIVOTAR
-qualitativo, e o repositório está dormente (zero mensagem há 61 dias, zero commit de
-engenharia há 12 semanas) — não é hora de abrir spike nenhum, é hora de decisão de founder
-sobre o que vem depois.
+produtor** ou a **disparar alerta**. Nesta rodada, o item de maior score bruto (pipeline de
+voz agrícola, 11/15) bateria PROTOTIPAR — mas trava em DISCUTIR pela mesma razão de sempre:
+sem produtor ativo gerando voz, não há contra o que medir um spike. O voo fechou há 87 dias
+com veredito MATAR/PIVOTAR qualitativo, e o repositório está dormente (zero mensagem há 68
+dias, zero commit de engenharia há 13 semanas) — não é hora de abrir spike nenhum, é hora de
+decisão de founder sobre o que vem depois. E essa decisão, nesta rodada, pesa mais sobre o
+próprio processo do que sobre o produto: há 11 PRs de `/intel` abertas sem revisão desde
+14/set — o gargalo não é falta de achado, é falta de revisão humana do que já foi achado.
 
 **Adendo de 01/09:** os quatro itens de 31/08 foram decididos pelo Stefano no mesmo dia e
 viraram código — três PRs mesclados (#13, #14, #15). Estão no Arquivo, cada um com o que
@@ -182,6 +307,10 @@ por que o código existe.
 
 ## Radar
 
+- `2026-12-07` **RCT do J-PAL/OCP Kenya testa chatbot WhatsApp para pequenos produtores — desenho de estudo, zero resultado ainda.** J-PAL/UJALA, OCP Nutricrops e a Cereal Growers Association rodam piloto randomizado (fev/2026–jan/2027) com braços "advisory" e "coordination" testando conselho agronômico + coordenação via WhatsApp para agripreneurs quenianos. Página de registro de estudo, sem N, sem resultado preliminar, sem detalhe de arquitetura (LLM puro vs. grounding) — mesmo mecanismo geral do Stevi, mas nada pra comparar ainda. Vale reler quando o piloto terminar (jan/2027). [J-PAL](https://www.povertyactionlab.org/initiative-project/llm-powered-digital-advisory-services-agripreneurs-and-smallholders) · 5/15
+- `2026-12-07` **Reforma tributária ameaça o regime das cooperativas — janela de decisão em 15/12.** A OCB se posicionou contra o Decreto 13.194/2026 (bitributação do ato cooperativo, ~29 milhões de cooperados afetados); o prazo para cooperativas optarem pelo regime específico do IBS/CBS foi fixado em 15/12/2026 por decisão judicial. Toca a cooperativa de café como canal B2B de prospecção da Vitória — mas a prospecção fria está parada há meses, então a exposição prática é só de contexto. [CNN Brasil](https://cnnbrasil.com.br/agro/reforma-tributaria-pode-inviabilizar-modelo-cooperativista-diz-ocb) · [Legisweb](https://www.legisweb.com.br/noticia/?id=35069) · 6/15
+- `2026-12-07` **Relato técnico do AIEP (Quênia/Bihar) nomeia ASR/tradução em idioma de baixo recurso como gap aberto em assessoria agrícola por IA — mesmo gap que a Stevi já documenta para PT-BR.** 5 pilotos (WhatsApp, IVR, app), 800+ produtores, NPS~60, mas os autores citam cobertura de ASR e latência como os problemas não resolvidos — eco direto do known_gap de transcrição PT-BR nunca medida (ver item DISCUTIR do pipeline de voz acima). [arXiv](https://arxiv.org/abs/2601.11537) · 6/15
+- `2026-12-07` **Dois papers de timing de intervenção proativa (PRISM v2, "sem LLM" v2) relêem a pergunta já arquivada sobre horário único de alerta — sem produtor pra aplicar nenhum dos dois.** PRISM troca horário fixo por limiar calibrado de aceitação do usuário (-22,78% falso alarme, +20,14% F1 no ProactiveBench); o segundo paper mostra que um controlador leve sem LLM decide timing tão bem quanto um LLM, mais rápido. Ambos são v2 de set/out 2026, mesma técnica geral já adjacente ao item arquivado "horário único às 08h" — sem produtor ativo e com `farmer_alerts` parado em 2 linhas desde agosto, não há onde aplicar nenhum dos dois agora. [PRISM](https://arxiv.org/abs/2602.01532) · [sem LLM](https://arxiv.org/abs/2605.30152) · 7/15
 - `2026-11-30` **AlphaEarth bate NDVI dentro da região, mas perde força entre continentes — reforço por analogia da mesma aposta já feita em texto.** Embeddings de satélite do Google DeepMind vencem features NDVI/harmônicas dentro do domínio de treino (macro F1 0,82 vs 0,37-0,45), mas retêm só 16-28% da acurácia em transferência cross-continental contra 60-93% retidos pelo NDVI determinístico. O Stevi não tenta classificar cultura por satélite (cultura é texto autodeclarado em `crops.ts`), mas o padrão — feature determinística generaliza melhor fora do domínio — é o mesmo já decidido pro grounding de texto em 24/08. [arXiv](https://arxiv.org/abs/2610.36857) · 7/15
 - `2026-11-30` **LLM genérico erra carbono do solo sem grounding, mesmo com dado medido — confirma a escolha de ancorar em fonte determinística.** Benchmark australiano (308 lotes reais, CSIRO) mostra 7 LLMs de fronteira perdendo pro random forest supervisionado em estimar carbono orgânico do solo, degradando 21-45 pontos ao reexpressar a mesma grandeza em unidade equivalente, e acertando só 59-71% em pares de carbono parecido. O Stevi não mede carbono do solo, mas é evidência de contexto pro porquê de injetar Agrofit/SoilGrids no prompt em vez de confiar no LLM cru. [arXiv](https://arxiv.org/abs/2610.18201) · 7/15
 - `2026-11-30` **OCB: 59,7-60,9% das cooperativas brasileiras já usam IA (3ª Pesquisa de Inovação, 1.340 coops).** Dado agregado novo sobre adoção setorial — a parte do artigo sobre CooperRita/iUai é repetição do item já registrado em 31/08. Munição adicional pro bloco "MERCADO" de `api/_lib/prospect/agent.ts`, que já cita o estudo da FDC pra prospecção de cooperativa. [Itatiaia](https://www.itatiaia.com.br/agro/ia-avanca-no-cooperativismo-mineiro-e-impulsiona-inovacao-no-agronegocio/) · 6/15

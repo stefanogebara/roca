@@ -1,122 +1,105 @@
 # Estado do repositório — Stevi (roca)
 
-> Escrito pela quinta passada do `/intel` em 2026-11-30. Janela: desde 07/09
-> (data no topo da versão anterior deste arquivo), mas o fato relevante é
-> outro — ver abaixo.
-> HEAD `f5e4755` (detached), branch `master`.
+> Escrito pela sexta passada do `/intel` em 2026-12-07. Janela: desde 30/11
+> (data no topo da versão anterior deste arquivo).
+> HEAD `41a319f`, branch `master`.
 > Reescrito a cada `/intel`. Fonte: o git e o banco, não o config.
 
 ## O parágrafo
 
-**O voo de 60 dias fechou em 11/set com veredito qualitativo MATAR/PIVOTAR, e
-desde então o repositório está, na prática, dormente: 61 dias sem uma única
-mensagem no banco (última em 30/set), 110+ dias sem usuário novo, e a única
-atividade de git nas últimas 12 semanas são memos semanais do PM do
-Scorecard — nenhuma linha de produto.** Entre 07/09 (data da última passada
-do `/intel`) e hoje, o repositório teve só **14 commits** em quase 3 meses:
-um fechamento de intel (26 itens, 07/09), dois commits de site (`#29`, `#30`,
-ambos ainda em 07-08/09, antes do fechamento) e **11 commits idênticos em
-formato** — um memo semanal do PM do Scorecard (`.claude/plans/memos-scorecard/README.md`),
-toda segunda-feira, de 14/09 a 23/11. O próprio memo mais recente (23/nov)
-já registra, pela décima primeira vez consecutiva, que ninguém decidiu
-reduzir essa cadência — a rotina continua rodando semanalmente sobre um
-sistema sem sinal novo.
+**Nada mudou. Literalmente: zero linha de produto, zero usuário novo, zero
+mensagem — os mesmos números da rodada de 30/11, byte a byte, sete dias
+depois.** O único commit em `master` na janela inteira é o memo semanal do
+PM do Scorecard (`a27ca19`, 07/dez). O voo de 60 dias fechou há **87 dias**
+(11/set, veredito qualitativo MATAR/PIVOTAR) e o banco não recebe mensagem
+de ninguém — produtor, teste ou founder — há **68 dias** (última em 30/set).
+O achado real desta rodada não é de mercado: é que o próprio processo de
+`/intel` já tem **11 pull requests semanais abertas desde 14/set, nenhuma
+revisada nem mesclada** — esta rodada abre a 12ª. O pipeline continua
+girando sobre um projeto dormente, empilhando decisões que ninguém tomou.
 
-## O que shipou (07/09 → hoje)
+## O que shipou (30/11 → hoje)
 
-- **`830e81c` — fechamento do `/intel` de 07/09** (26 itens, tripwire
-  disparado, Fecon fecha em zero). Já coberto na rodada anterior.
-- **`76132fa` / `328cd3d` — últimos dois commits de produto da campanha**,
-  ambos em 07-08/09, antes do fechamento do voo: ajuste de copy na landing
-  ("Manda a foto.", números de geada visíveis) e remoção de 4 imagens não
-  usadas. Nada depois disso toca `api/`, `web/` ou `public/`.
-- **`a01212c` — FECHAMENTO dia 60 (11/set), veredito qualitativo
-  MATAR/PIVOTAR.** Todos os critérios booleanos do scorecard (parceiros com
-  PIX, indicação espontânea produtor→produtor) ficaram em **zero absoluto**
-  nos 60 dias; a coorte D7 nunca saiu de n=1 (piso de leitura: n≥15) — não
-  dá para forçar VENTURE/NEGÓCIO/MATAR pelo piso literal, mas os booleanos
-  não precisam de piso e todos vieram vazios. Recomendação do memo: encerrar
-  prospecção fria B2B no formato atual, decisão explícita sobre Gaia
-  Tech/Michel, e nenhuma linha de código nova em landing/prospecção/retenção
-  até essas decisões saírem da gaveta.
-- **10 memos semanais subsequentes** (14/09, 28/09, 05/10, 12/10, 19/10,
-  26/10, 02/11, 09/11, 16/11, 23/11) — todos reportam a mesma leitura: zero
-  mensagem nova, zero usuário novo, zero commit de engenharia, as mesmas 5
-  decisões em aberto (reduzir cadência do próprio memo, Gaia Tech, CNPJ,
-  acordo com Michel, envs de alerta na Vercel) cada vez mais velhas.
+Nada. `git log --since="2026-11-30" --all -- api/ web/ public/` devolve zero
+commits. O único commit em `master` nesta janela é `a27ca19` — o memo
+semanal do PM do Scorecard, que por convenção desta série não conta como
+"shipagem" (é o próprio instrumento de medição se registrando).
 
 ## O que está em voo
 
-- **Nada.** A branch órfã de 76 commits (`claude/xenodochial-moore-9dc540`)
-  segue sem PR — não foi possível reconfirmar presença no remoto nesta
-  passada (HEAD está detached; não há acesso de rede confirmado às branches
-  remotas além de `master`), mas nenhum commit nesta janela sugere que ela
-  tenha sido tocada.
-- PR #4 (scorecard 10/ago) — status não reconfirmado nesta passada.
+Nada novo. A pilha de branches de intel não-mescladas cresceu: confirmado via
+`gh api repos/.../pulls?state=open`, são **11 PRs abertas** com cabeça em
+`intel/2026-09-14` até `intel/2026-11-30` (#32, #34–#43), nenhuma com revisão
+ou merge desde que `#30` (26 itens, 07/09) foi a última intel efetivamente
+integrada a `master`. Cada rodada semanal lê o git real e o banco real e
+produz um veredito atualizado — mas como nada é mesclado, `master` continua
+congelado em 07/09 para `STATE.md`/`INTEL.md`/`seen.jsonl`, e cada nova
+rodada (inclusive esta) precisa decidir se parte de `master` (defasado) ou da
+ponta da pilha não-mesclada (mais completa, mas também não-revisada). Esta
+rodada partiu de `intel/2026-11-30` — a mais recente — para não reprocessar
+o que a `#43` já triou, e mesclou o commit do memo de `master` por cima. Isso
+não resolve o problema, só evita piorá-lo.
 
 ## O que morreu
 
-- **O voo de 60 dias morreu oficialmente em 11/set**, com veredito
-  qualitativo MATAR/PIVOTAR registrado no memo de fechamento. Nenhuma
-  decisão explícita de "matar", "pivotar" ou "continuar" foi registrada
-  pelo Stefano depois disso — o repositório ficou num limbo de 80 dias sem
-  commit de produto e sem declaração formal do próximo passo.
+Nada nesta janela. Nenhuma decisão nova do Stefano chegou a nenhum dos itens
+"Em aberto" das três últimas rodadas (Gemini shutdown, KrishokTech/`reason.ts`,
+conectividade MobileTime) — todos continuam abertos, todos ainda dentro do
+prazo de 21 dias antes de envelhecerem para o Arquivo.
 
-## Medição de 30/11 — o que o banco diz agora
+## Medição de 07/12 — o que o banco diz agora
 
-Consulta somente-leitura no projeto `ruuflfeqcmxpziernaop`, via Supabase
-MCP, sem PII.
+Consulta somente-leitura no projeto `ruuflfeqcmxpziernaop`, sem PII.
 
-- **`users`: 30 no total — idêntico desde início de agosto.** 1 produtor
-  (Gaia Tech, `kind='produtor'`), 20 empresa, 9 teste. Nenhum usuário novo
-  em mais de 110 dias.
-- **`messages`: a última linha de toda a base é de 2026-09-30 07:03 UTC —
-  61 dias de silêncio total até hoje.** Nenhuma mensagem nos últimos 7 dias,
-  de nenhum `kind` (produtor, empresa ou teste).
-- O memo de 23/nov já tinha medido o mesmo padrão (`produtores_conversados_7d`
-  = 0, `messages` últimos 14 dias = 0) — esta passada reconfirma com query
-  fresca que nada mudou na semana seguinte.
+- **`users`: 30 no total — idêntico a 30/11, idêntico a agosto.** 20
+  `empresa`, 9 `teste`, 1 `produtor` (Gaia Tech). Zero usuário novo em mais
+  de 125 dias.
+- **Mensagens nos últimos 30 dias: ZERO, para todos os `kind`** (`empresa`,
+  `teste`, `produtor` — as três contagens vieram vazias). Última mensagem
+  inbound de toda a base continua sendo **30/set** — **68 dias** de silêncio
+  total.
+- **`farmer_alerts`: 2 linhas, inalterado desde 14/08** (`kind='teste'`,
+  ambas `fire`). O loop proativo não disparou para ninguém, de novo.
+- Números idênticos aos que o memo do PM do Scorecard de 07/dez já havia
+  medido via a rotina separada — conferido de forma independente aqui, sem
+  herdar o número de lá.
+
+## Achado novo desta rodada — SoilGrids ainda fora do ar
+
+Testei diretamente a URL exata que `api/_lib/tools/soil.ts` e o canário
+(`api/_lib/canary.ts:125`) usam:
+`https://rest.isric.org/soilgrids/v2.0/properties/query?...` — **timeout
+consistente em duas tentativas (20s e 45s)**, enquanto a página estática
+raiz (`rest.isric.org/`) responde normalmente e não mostra banner de
+indisponibilidade. A API dinâmica do SoilGrids está fora do ar desde pelo
+menos 09/11 (achado de rodada anterior) — **quase um mês depois, confirmado
+de novo, agora por teste direto, não por leitura de página de notícia**. Vira
+item DISCUTIR abaixo.
 
 ## Estado do tripwire
 
 | Lado | Número |
 |---|---|
-| Commits nos últimos 7 dias (`git log --since="7 days ago"`) | **0** |
-| Mensagens de produtor (`kind='produtor'`) nos últimos 7 dias | **0** — medido no banco |
-| Usuários novos nos últimos 7 dias | **0** |
-| Última mensagem de qualquer `kind` na base | **2026-09-30** (61 dias atrás) |
-| Dias desde o fechamento do voo de 60 dias | **80** |
+| Commits em `master` nos últimos 7 dias | **1** (`a27ca19`, memo do PM do Scorecard) |
+| Commits de engenharia/produto nos últimos 7 dias | **0** |
+| Mensagens de produtor (`kind='produtor'`) nos últimos 7 dias | **0** — medido no banco, direto, não estimado |
+| Conversas com produtores externos reais na semana | **0** |
+| Leitura ao pé da letra (commits > conversas) | 1 > 0 → **disparado** |
+| Leitura pelo espírito (engenharia × campo) | 0 × 0 → **não disparado** — os dois lados mudos |
+| Dias desde o fechamento do voo (11/set) | **87** |
+| Dias de silêncio total no banco | **68** |
+| PRs de `/intel` abertas sem revisão | **11** (crescendo há 12 semanas) |
 
-**Tripwire NÃO disparado esta semana** — pela primeira vez desde que este
-arquivo existe. Mas não porque o produto melhorou: é 0 commits × 0
-conversas, não excesso de código sobre conversa. O tripwire foi desenhado
-para pegar o founder escrevendo código em vez de falar com produtor; o que
-está acontecendo agora é mais simples e mais grave — não há nem código nem
-conversa. A régua certa para esta fase não é mais o tripwire do voo (que
-pressupõe uma campanha ativa); é a pergunta que os 11 memos consecutivos do
-PM do Scorecard já vêm fazendo sem resposta: **alguém decidiu matar,
-pivotar ou retomar?**
+Mesma leitura das últimas dez rodadas: o tripwire não dispara no espírito da
+regra porque não há engenharia nem campo — mas o número bruto de PRs de
+intel não revisadas é, ele mesmo, uma forma de "commits > conversas" que o
+tripwire original não previu: trabalho automatizado se acumulando sem
+decisão humana, semana após semana, sobre um sistema sem produtor.
 
 ## Divergências com o config
 
 Nenhuma foi aplicada sozinha. `bets` e `settled` só o Stefano mexe.
 
-1. **`intel.config.json.verdict_note` descreve um flight plan com "restam 8
-   dias até 11/set/2026" — esse prazo passou há 80 dias, e o voo já fechou
-   com veredito registrado (MATAR/PIVOTAR qualitativo, `a01212c`).** A trava
-   que o `verdict_note` impõe (PROTOTIPAR/IMPLEMENTAR só se ajudar a
-   CONVERSAR ou ALERTAR) continua fazendo sentido como princípio geral do
-   projeto, mas o texto específico sobre dias restantes e tripwire semanal
-   do voo está desatualizado e merece revisão do Stefano — não é mecânico
-   o suficiente para eu reescrever sozinho (a frase certa depende de uma
-   decisão que ainda não foi tomada: o projeto está pausado, morto, ou
-   recomeçando?).
-2. **`known_gaps` segue sem entrada sobre o fechamento do voo nem sobre os
-   80 dias de silêncio pós-fechamento.** Isso é fato objetivo do git e do
-   banco (data do commit de fechamento, data da última mensagem), não
-   julgamento — poderia ter entrado como adição mecânica, mas como
-   `known_gaps` é frequentemente citado/discutido pelo Stefano e a lista já
-   está longa e um tanto desatualizada em outros pontos, deixo como
-   proposta no PR em vez de editar direto.
-3. **Nenhuma mudança a `settled`** — nada nesta janela é fato inequívoco
-   que já não estivesse coberto.
+1. Nenhuma divergência nova identificada nesta rodada — o config já registra
+   o estado dormente via `known_gaps` de rodadas anteriores (este arquivo os
+   herda, não os reescreve).
