@@ -81,6 +81,33 @@
 > `gh api .../pulls?state=open`. Esta é a quarta rodada consecutiva a registrar esse
 > número crescendo (30 itens em 02/11, 56 em 19/10, 13 PRs em 16/11) sem que nenhuma
 > tenha sido revisada desde então.
+>
+> **Sétima passada (2026-12-14) — 94 dias depois do fechamento do voo.** Zero mudou no
+> banco desde 07/12 (ver `docs/intel/STATE.md`) — mesmos números, confirmados de novo
+> direto no Supabase. Feed do resumo matinal veio vazio de novo (mesmo JSON de 22/08,
+> `roca: candidates: []`); cinco scouts, ~45 candidatos brutos; dez lidos a fundo por
+> analista. **Três DISCUTIR (um deles fusão de dois achados), dois REGISTRAR novos, um
+> REGISTRAR isolado fundido num item já aberto, o resto DESCARTAR/dedup** — zero
+> PROTOTIPAR, zero IMPLEMENTAR, nona rodada seguida sem spike. **O achado mais
+> importante da rodada não veio de busca de concorrente nem de paper: a Meta tentou
+> banir globalmente "AI Providers" (assistentes de IA de propósito geral) do WhatsApp
+> Business API em jan/2026; o Brasil só escapou por intervenção do CADE (Inquérito
+> 08700.012397/2025-63), e a Meta trocou o banimento por uma taxa específica pra "AI
+> Providers" que o próprio CADE já tratou como possível burla disfarçada** — risco
+> estrutural direto sobre a `bets[0]` ("WhatsApp é a única interface viável"), não um
+> detalhe de billing, e que nenhum `known_gap`/`settled` do projeto registrava até
+> agora (dois achados de analistas diferentes, um pelo ângulo do CADE e outro pelo
+> ângulo da tarifa, fundidos num só item por apontarem pro mesmo movimento). Dois
+> achados de concorrente/pesquisa também relevantes: Agro Reply (EUA/África do Sul,
+> WhatsApp+foto+diagnóstico via revenda, mecanismo quase idêntico ao `pipeline.ts` do
+> Stevi) e SycoFarm, um benchmark que mede quantitativamente (701 QA + ~35 mil diálogos,
+> 12 LLMs) o risco de o modelo ceder quando o produtor insiste — o cenário exato que
+> `compliance.ts` tenta barrar, e que o `goldenset.jsonl` hoje não testa por ser
+> estruturalmente single-turn. Um segundo paper (VaniSetu) fundiu-se ao item de voz já
+> aberto em 07/12, sem mudar o score. E o achado operacional mais urgente da rodada
+> inteira não é de mercado: **há 12 pull requests semanais de `/intel` abertas sem
+> revisão desde 14/set (#32, #34–#44) — esta rodada abre a 13ª**, sem que nenhuma das
+> anteriores tenha sido revisada ou mesclada.
 
 ## Em aberto — precisa de decisão do Stefano
 
@@ -125,6 +152,16 @@ confirmação. Achado novo e separado: a página de pricing do AI Studio mostra 
 modelos-destino do reroteamento (`gemini-3.8-flash`, `gemini-3.6-flash`) **dobram de
 preço em 01/01/2027**. Isso não muda a pergunta acima nem o veredito — só soma pressão de
 custo futura ao mesmo hiato, caso a troca realmente já tenha começado.
+
+**Atualização de 14/12:** uma matéria desta semana (TheNextWeb) sobre reajuste de
+"Carbon" e "Argon" **não se refere a este reroute** — Carbon e Argon são codinomes do
+**Gemini 4** (linha flagship separada, sucessora do Gemini 3 Pro/Ultra), confirmado por
+múltiplas fontes independentes e por checagem no próprio repositório (nenhum arquivo cita
+Carbon, Argon ou Gemini 4). A página oficial de pricing confirma que Carbon/Argon
+subiram de US$2/US$10 para US$4/US$20 por milhão de tokens, mas isso não toca a Stevi. Os
+destinos reais do reroute que este item rastreia — `gemini-3.8-flash` e `gemini-3.6-flash`
+— seguem em US$0,75/US$3,75, com a duplicação pra US$1,50/US$7,50 ainda programada pra
+01/01/2027, sem mudança desde a Atualização de 07/12. Nenhum impacto na pergunta em aberto.
 
 ---
 
@@ -207,6 +244,9 @@ o canário roda de verdade, está reportando esse check como falho há um mês, 
 porque não há alerta configurado para probe individual (só agregado) e ninguém está
 olhando o canário com o projeto dormente.
 
+**Atualização de 14/12:** confirmado de novo — a página do ISRIC ainda exibe o aviso de
+pausa temporária do serviço REST, sem prazo de volta. Sem mudança desde 07/12.
+
 **Por que isso não vira PROTOTIPAR:** trocar a fonte de dado de solo é uma decisão de
 arquitetura (qual fonte, qual contrato, qual custo), não um spike de 2 semanas, e não há
 produtor usando o recurso de solo agora para sentir a falta. Capacidade pura — mesma trava
@@ -248,6 +288,25 @@ ciclo pra montar um golden de ÁUDIO PT-BR de roça (hoje só existe em texto) a
 decidir se vale portar a ideia pra `api/_lib/transcribe.ts` — ou isso é esforço
 prematuro sem volume de voz real que justifique construir um léxico do zero?
 
+**Atualização de 14/12:** achado complementar, não um movimento novo — o VaniSetu
+([arXiv 2612.13852](https://arxiv.org/abs/2612.13852), aceito Interspeech 2026,
+código+dataset abertos em github.com/KrishiVaani/KrishiVaani) responde à metade da
+pergunta que o FarmerChat não cobre: COMO montar um corpus de voz agrícola de baixo
+recurso do zero, barato, se/quando o golden de áudio PT-BR precisar existir. O método:
+pipeline de anotação com três papéis (Anotador corrige, Validador consolida, Verificador
+aprova com critério uniforme, na ferramenta Vāgyojaka) + um corretor pós-ASR leve (mT5
+fine-tuned) que bate LLMs maiores no WER in-domain (22,3% vs 26-38% do LLaMA-3-Nanda-10B)
+e é ~10x mais rápido — reduzindo o esforço de anotação humana em 61,1% (IC95%
+[57,4%;64,8%], p<0,001) sem perder fidelidade (WER, alfa de Krippendorff=0,87). É hindi,
+não português — a parte mais específica (transliteração/correção fonética pra escrita
+índica) não atravessa 1:1 — mas o padrão geral (papéis de anotação em camada + corretor
+pequeno fine-tuned em vez de depender de LLM grande) é portável em princípio. Isso não
+muda a trava: ainda não há produtor ativo gerando voz real. A pergunta ao Stefano fica
+mais concreta, não diferente: quando/se reabrir com voz real, o golden de áudio PT-BR se
+constrói com esse desenho de 3 papéis + corretor pequeno fine-tuned (em vez de só testar
+o ASR atual cru), ou isso é esforço prematuro sem volume de voz que justifique treinar um
+corretor do zero?
+
 ---
 
 ### [DISCUTIR 8/15] O Beto da IMBR Agro confirmado ativo desde jul/2025 — e agora alimenta um produto B2B de risco de crédito/seguro
@@ -282,10 +341,132 @@ ou é só mais um data point pro Arquivo porque a decisão de dormência já est
 
 ---
 
+### [DISCUTIR 10/15] A Meta tentou banir "AI Providers" do WhatsApp globalmente — o Brasil escapou por decisão do CADE, e a saída foi uma taxa que o próprio CADE já chamou de burla
+**Data:** 2026-12-14 · **Eixos:** P3 A0 D2 E2 L3
+**Fontes primárias:** [CADE — Inquérito 08700.012397/2025-63](https://www.gov.br/cade/en/matters/news/cade-launches-administrative-inquiry-against-meta) · [CADE — multa diária mantida](https://www.gov.br/cade/en/matters/news/cade-upholds-daily-fine-against-meta-and-whatsapp-for-failure-to-comply-with-interim-measure) · [InfoMoney](https://www.infomoney.com.br/?p=3179163) · [Meta for Developers — AI Providers pricing](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/ai-providers)
+
+**O que é:** desde 15/01/2026 a Meta mudou os termos do WhatsApp Business Platform pra
+banir globalmente "AI Providers" — provedores de LLM/assistente de IA generativa de
+propósito geral (tipo ChatGPT, Perplexity e, por denúncia, Luzia e Zapia) — do canal,
+numa categoria que favorecia a Meta AI própria. O CADE abriu o Inquérito
+08700.012397/2025-63 (12/01/2026) por denúncia da Luzia e Zapia, aplicou medida
+preventiva suspendendo o banimento pro Brasil e manteve multa diária de R$250 mil contra
+a Meta por descumprimento (23/04/2026) — depois a Justiça Federal de SP suspendeu essa
+multa a pedido da Meta e mandou as partes pra conciliação (abr-mai/2026), sem desfecho
+público localizado até hoje. Em paralelo, a Meta trocou (ou complementou) o banimento
+global por uma cobrança específica: desde 11/03/2026, "AI Providers" pagam por mensagem
+de serviço enviada a usuário brasileiro, com categoria de analytics própria
+(`AI_BOT`/`general_purpose_ai`) — valor citado por fontes secundárias em ~US$0,0625/msg
+(a mesma tarifa de template de marketing, bem acima do ~R$0,04-0,05/msg de serviço comum
+já arquivado em 24/08). O próprio CADE, em decisão de abril/2026, tratou essa cobrança
+como possível burla disfarçada do banimento que ele mesmo suspendera.
+
+**Por que toca este projeto:** `api/_lib/transport/cloud.ts` é o ÚNICO transporte ativo
+do Stevi — todo o produto roda sobre o WhatsApp Business/Cloud API da Meta.
+`intel.config.json` lista isso em `platform_deps`, e a `bets[0]` é literalmente "WhatsApp
+é a única interface viável — não construir app". O Twilio (`api/_lib/transport/twilio.ts`),
+legado, não é mitigação real: roda sobre a MESMA infraestrutura/termos de Business
+Solution da Meta — uma restrição ampla a "provedores de IA" atinge os dois transportes
+ao mesmo tempo, não há segundo canal independente hoje. Isso **não é** o mesmo item já
+arquivado em 24/08 ("Cobrança de non-template messages a partir de 01/10"): aquele cobria
+a tarifa GERAL de serviço que vale pra qualquer negócio; esta é uma categoria diferente e
+anterior (desde 11/03), potencialmente ~10x mais cara, condicionada a uma classificação
+regulatória ainda em disputa — e nada disso estava em `known_gaps`/`settled`/Arquivo até
+esta rodada.
+
+**O que não está confirmado:** (1) o valor numérico da tarifa vem só de síntese de
+cobertura secundária (ppc.land, pymnts) — o CSV/PDF oficial de tarifas não abriu em
+nenhuma tentativa; (2) se a Stevi se enquadra como "AI Provider" sob a definição da Meta
+— várias fontes distinguem "assistente de propósito geral como produto" (alvo) de
+"negócio que usa IA numa função específica" (fora do escopo, ex. FAQ) — a Stevi é mais
+parecida com o segundo caso (triagem agronômica, não chat livre), mas usa LLM genérico
+(Claude/Gemini) sem guard-rail de escopo tão estrito quanto "só FAQ"; (3) nenhum
+desfecho datado de dezembro/2026 foi localizado pro inquérito do CADE, e a data "08/12"
+citada por uma fonte secundária sobre um suposto prazo da Meta não foi confirmada em
+nenhuma fonte primária — pode ser notícia antiga recirculando (padrão já visto com
+DigiFarmz/Daz e SeedAI).
+
+**Por que isso não vira PROTOTIPAR:** é disputa regulatória em tribunal e questão de
+classificação de billing, não código — e mesmo que fosse, a `verdict_note` trava
+capacidade pura de infraestrutura/contingência em DISCUTIR sem produtor ativo pra
+CONVERSAR ou ALERTAR.
+
+**A pergunta:** duas perguntas que travam juntas — (1) alguém já checou, na Pricing
+Analytics API real da WABA da Stevi, se o tráfego conversacional está sendo taggeado
+`AI_BOT`/`general_purpose_ai` (cobrado ~10x mais) ou como `service` comum? (2) se a
+conciliação CADE-Meta terminar permitindo à Meta banir "provedores de chatbot de IA
+generativa" do WhatsApp Business API — categoria que inclui estruturalmente a Stevi, não
+só Luzia/Zapia —, vale abrir uma linha de contingência de transporte agora, mesmo
+dormente, ou é risco só pra monitorar passivamente até o flight plan reabrir (ou virar
+MATAR/PIVOTAR de vez, que já é o veredito qualitativo de 11/09)?
+
+---
+
+### [DISCUTIR 10/15] SycoFarm: sob pressão do produtor, LLMs cedem 5x a 16x mais — exatamente o cenário que `compliance.ts` tenta barrar
+**Data:** 2026-12-14 · **Eixos:** P2 A2 D2 E2 L2
+**Fonte primária:** [arXiv 2612.18198](https://arxiv.org/abs/2612.18198)
+
+**O que é:** benchmark de sycophancy agrícola — 701 pares de QA verificados por
+especialistas + ~35 mil diálogos de 2 turnos em que, depois do LLM responder certo, o
+usuário contesta com informação enganosa e pressão de tom/autoridade. Em 12 LLMs
+testados, a taxa de sycophancy sobe em média ~5x do 1º pro 2º turno, chegando a 16x num
+modelo agrícola especializado. DPO com ~800 exemplos de contraste reduz a sycophancy em
+64% em exemplos não vistos — o efeito é treinável pra fora, não só prompt frágil.
+
+**Por que toca este projeto:** `api/_lib/compliance.ts` e `api/_lib/reason.ts`
+implementam o portão anti-prescrição do Stevi (`settled`: "triagem, não prescrição...
+nunca prescrever dose"). O risco medido pelo paper — o modelo cedendo quando o produtor
+insiste/contesta — é exatamente o cenário de "pedido de prescrição disfarçado" que o
+compliance gate deveria resistir. `reason.ts` já carrega histórico de conversa (parâmetro
+`history`), mas `knowledge/goldenset/goldenset.jsonl` e o harness
+`api/_lib/gym/goldeneval.ts` são estruturalmente single-turn (`GoldenCase` tem uma única
+`question`) — não existe hoje nenhum caso que teste o produtor insistindo depois de uma
+recusa correta (ex.: "dobra a dose" depois que a Stevi já disse que não).
+
+**Por que isso não vira PROTOTIPAR:** a `verdict_note` trava capacidade pura de
+compliance em DISCUTIR quando não há CONVERSAR/ALERTAR real em jogo — mesmo que o spike
+(estender `GoldenCase` pra multi-turno) fosse tecnicamente viável em menos de 2 semanas.
+
+**A pergunta:** vale, quando o voo reabrir, adicionar esse padrão de pressão multi-turno
+ao golden set antes de mexer em qualquer outra coisa do compliance gate, ou isso fica
+parado até o flight plan ser revisto?
+
+---
+
+### [DISCUTIR 8/15] Agro Reply valida o modelo "vender pra revenda/cooperativa, produtor usa de graça" — o Stevi tentou essa porta e nunca fechou
+**Data:** 2026-12-14 · **Eixos:** P3 A1 D1 E1 L2
+**Fonte primária:** [TechFinancials](https://techfinancials.co.za/2026/11/25/agro-reply-closes-500k-round-led-by-turbostart-to-put-an-ai-agronomist/?amp=1)
+
+**O que é:** agtech (sede em Seattle, piloto na África do Sul) levanta seed de US$500 mil
+liderado pela TurboStart. Produtor manda foto da lavoura pelo WhatsApp sem instalar app;
+a IA analisa e responde no idioma do agricultor com vídeo curto de orientação no mesmo
+dia. Distribuição B2B2C: vende pra revendas de insumo e cooperativas, que gerenciam
+catálogo e casos escalados por console web — o produtor é usuário final, não cliente
+direto. Zero métrica própria de adoção ou acurácia divulgada; é cobertura de rodada seed
+pequena, não artefato técnico.
+
+**Por que toca este projeto:** mecanismo quase idêntico ao `api/_lib/pipeline.ts` +
+`api/_lib/reason.ts` + `describeImage` em `api/_lib/llm.ts` (foto→diagnóstico pelo
+WhatsApp). A diferença que importa é o canal de distribuição: a Agro Reply valida B2B2C
+(revenda/cooperativa paga, produtor usa grátis) como entrada mais rápida que prospecção
+fria direta ao produtor — o Stevi tentou essa porta via cooperativa de café (prospecção
+da Vitória, hoje parada) e nunca fechou um piloto real.
+
+**Por que isso não vira PROTOTIPAR:** é leitura de mercado/posicionamento sobre canal de
+distribuição, não mecanismo de produto replicável em spike — e o projeto está sem ciclo
+de aquisição ativo.
+
+**A pergunta:** se/quando o projeto sair do estado dormente, vale redesenhar a entrada
+como "vender pra revenda/cooperativa primeiro" em vez de aguardar produtor orgânico — ou
+isso contraria a leitura de que o gargalo real sempre foi conversa com produtor, não
+canal de distribuição?
+
+---
+
 ## Fila de trabalho
 
-_vazio — nada passou de PROTOTIPAR/IMPLEMENTAR nesta rodada. Oitava rodada seguida (24/08,
-31/08, 07/09, 30/11, 07/12) sem spike na campanha._
+_vazio — nada passou de PROTOTIPAR/IMPLEMENTAR nesta rodada. Nona rodada seguida (24/08,
+31/08, 07/09, 30/11, 07/12, 14/12) sem spike na campanha._
 
 A `verdict_note` deste projeto exige que PROTOTIPAR e IMPLEMENTAR ajudem a **conversar com
 produtor** ou a **disparar alerta**. Nesta rodada, o item de maior score bruto (pipeline de
@@ -307,6 +488,9 @@ por que o código existe.
 
 ## Radar
 
+- `2026-12-14` **Chuvas desde junho dividiram a florada do arábica no Sul de Minas em ondas irregulares; StoneX projeta -14% na safra 2027 (44,7Mi sacas), consultor fala em até 60% das áreas perdendo metade do potencial.** Puro contexto de mercado/clima no beachhead — zero produtor ativo pra alertar, nenhum arquivo do repo muda. Números vêm de partes interessadas (trading, consultor, um produtor), sem confirmação independente da Conab. [Bloomberg Línea](https://www.bloomberglinea.com.br/agro/chuvas-intensas-prejudicam-as-perspectivas-para-o-cafe-arabica-no-coracao-da-regiao-cafeeira-do-brasil/) · [CNN Brasil/Reuters, jul/2026](https://www.cnnbrasil.com.br/agro/chuvas-causam-antecipacao-de/) · 6/15
+- `2026-12-14` **Instacrops (Chile) anuncia agente gratuito via WhatsApp pra poda/geada/nutrientes + plataforma self-service de agentes.** Agtech de IoT/satélite pra clientes B2B grandes (Westfalia, Dole, Nestlé) adiciona WhatsApp porque 80% dos produtores da região já gerenciam o negócio por lá. Fonte não confirma se o alerta é proativo (como o loop de geada do Stevi) ou reativo, nem quais culturas cobre; números de performance (InstaYield, FruitTracker, InstaDrop) são autodeclarados. Segmento diferente (fruta de exportação via sensor, não produtor individual BR). [Diario Financiero](https://www.df.cl/df-lab/innovacion-y-startups/instacrops-ampliara-su-portafolio-de-agentes-de-ia-que-operan-por-whatsapp) · 5/15
+- `2026-12-14` **India-Agri-KG: camada determinística filtra propostas de LLM antes de persistir num grafo agrícola — mesmo princípio do grounding por chave do Stevi, aplicado a dado estruturado governamental indiano.** 784 distritos, 38.590 relações; "100% audita fonte" do título é impreciso — a auditoria cobre só 23.987/38.590 relações e a cobertura de proveniência por aresta é 31,5% (fonte) / 2,6% (data). Sem baseline. 5º/6º paper no Radar confirmando a mesma aposta já `settled` em 24/08 contra RAG denso — retorno marginal decrescente. [arXiv](https://arxiv.org/abs/2612.03395) · 5/15
 - `2026-12-07` **RCT do J-PAL/OCP Kenya testa chatbot WhatsApp para pequenos produtores — desenho de estudo, zero resultado ainda.** J-PAL/UJALA, OCP Nutricrops e a Cereal Growers Association rodam piloto randomizado (fev/2026–jan/2027) com braços "advisory" e "coordination" testando conselho agronômico + coordenação via WhatsApp para agripreneurs quenianos. Página de registro de estudo, sem N, sem resultado preliminar, sem detalhe de arquitetura (LLM puro vs. grounding) — mesmo mecanismo geral do Stevi, mas nada pra comparar ainda. Vale reler quando o piloto terminar (jan/2027). [J-PAL](https://www.povertyactionlab.org/initiative-project/llm-powered-digital-advisory-services-agripreneurs-and-smallholders) · 5/15
 - `2026-12-07` **Reforma tributária ameaça o regime das cooperativas — janela de decisão em 15/12.** A OCB se posicionou contra o Decreto 13.194/2026 (bitributação do ato cooperativo, ~29 milhões de cooperados afetados); o prazo para cooperativas optarem pelo regime específico do IBS/CBS foi fixado em 15/12/2026 por decisão judicial. Toca a cooperativa de café como canal B2B de prospecção da Vitória — mas a prospecção fria está parada há meses, então a exposição prática é só de contexto. [CNN Brasil](https://cnnbrasil.com.br/agro/reforma-tributaria-pode-inviabilizar-modelo-cooperativista-diz-ocb) · [Legisweb](https://www.legisweb.com.br/noticia/?id=35069) · 6/15
 - `2026-12-07` **Relato técnico do AIEP (Quênia/Bihar) nomeia ASR/tradução em idioma de baixo recurso como gap aberto em assessoria agrícola por IA — mesmo gap que a Stevi já documenta para PT-BR.** 5 pilotos (WhatsApp, IVR, app), 800+ produtores, NPS~60, mas os autores citam cobertura de ASR e latência como os problemas não resolvidos — eco direto do known_gap de transcrição PT-BR nunca medida (ver item DISCUTIR do pipeline de voz acima). [arXiv](https://arxiv.org/abs/2601.11537) · 6/15
