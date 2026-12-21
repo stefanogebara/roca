@@ -108,6 +108,30 @@
 > inteira não é de mercado: **há 12 pull requests semanais de `/intel` abertas sem
 > revisão desde 14/set (#32, #34–#44) — esta rodada abre a 13ª**, sem que nenhuma das
 > anteriores tenha sido revisada ou mesclada.
+>
+> **Oitava passada (2026-12-21) — 101 dias depois do fechamento do voo.** Zero mudou no
+> banco ou no produto desde 14/12 (ver `docs/intel/STATE.md`) — confirmado de novo direto
+> no Supabase. Feed do resumo matinal veio vazio de novo (mesmo JSON de 22/08); cinco
+> scouts, ~49 candidatos brutos; sete lidos a fundo por analista, dois verificados
+> diretamente por esta sessão (não por analista). **Quatro DISCUTIR, quatro REGISTRAR
+> (um deles fusão com item já no Radar), o resto DESCARTAR/dedup** — zero PROTOTIPAR,
+> zero IMPLEMENTAR, décima rodada seguida sem spike. Dois achados atualizam itens já
+> abertos em vez de criar novos: (1) o shutdown do `gemini-2.5-flash`/`-pro` que a rodada
+> de 30/11 via chegando "amanhã" **já passou** (01/12/2026) — confirmado agora direto na
+> página oficial, com sucessores nomeados (`gemini-3.5-flash-lite`, `gemini-3.8-flash`) e
+> reroteamento automático, não quebra dura; (2) a disputa CADE×Meta sobre "AI Providers"
+> no WhatsApp, aberta nesta série em 14/12, ganhou o desfecho de dezembro que aquela
+> rodada não achou: a Superintendência-Geral do CADE **instaurou processo administrativo
+> formal** contra Meta/WhatsApp em 11/12 (publicado no DOU em 14/12), com achado de
+> "evidências de abuso de posição dominante" — escalação real de inquérito pra processo,
+> Meta tem 30 dias pra se defender antes de ir a tribunal. Nenhum dos dois vira
+> PROTOTIPAR pela mesma trava de sempre (capacidade/contingência pura, zero produtor
+> ativo pra sentir o efeito). O achado de mercado mais concreto: o **JoIA (CNA/Senar)
+> passou de lançamento recente para 100 mil cadastros em 96% dos municípios** — mesmo
+> concorrente já arquivado em 01/09, agora em escala nacional contra o 1 produtor
+> externo real da Stevi. E o achado operacional continua sendo o mesmo de sempre, só
+> maior: **a pilha de PRs de `/intel` sem revisão chega a 14** (cresceu de 13 pra 14
+> nesta mesma rodada) — décima quarta semana seguida de acúmulo sem revisão humana.
 
 ## Em aberto — precisa de decisão do Stefano
 
@@ -162,6 +186,18 @@ subiram de US$2/US$10 para US$4/US$20 por milhão de tokens, mas isso não toca 
 destinos reais do reroute que este item rastreia — `gemini-3.8-flash` e `gemini-3.6-flash`
 — seguem em US$0,75/US$3,75, com a duplicação pra US$1,50/US$7,50 ainda programada pra
 01/01/2027, sem mudança desde a Atualização de 07/12. Nenhum impacto na pergunta em aberto.
+
+**Atualização de 21/12:** fonte primária relida direto (`aistudio.google.com/docs/deprecations`,
+hoje). A página já não fala em "earliest possible date" — lista **"Shutdown: December 1,
+2026"** pros dois modelos como data firme, já passada há 20 dias, com sucessor nomeado
+pra cada um: `gemini-2.5-flash` → `gemini-3.5-flash-lite`; `gemini-2.5-pro` →
+`gemini-3.8-flash` (o mesmo destino que a Atualização de 07/12 já rastreava pro preço).
+A página é explícita que **não é quebra dura**: o modelo só deixa de ser selecionável no
+AI Studio, e toda chamada existente é redirecionada em silêncio pro sucessor, sem erro.
+Isso não muda a pergunta em aberto nem o veredito — só fecha a incerteza "já aconteceu ou
+não" que as Atualizações de 07/12 e 14/12 deixaram em aberto (threads de fórum
+contraditórios, "earliest possible date" ambíguo). Continua sem produtor ativo pra sentir
+se a transcrição em `gemini-3.5-flash-lite` piorou ou não.
 
 ---
 
@@ -400,6 +436,25 @@ só Luzia/Zapia —, vale abrir uma linha de contingência de transporte agora, 
 dormente, ou é risco só pra monitorar passivamente até o flight plan reabrir (ou virar
 MATAR/PIVOTAR de vez, que já é o veredito qualitativo de 11/09)?
 
+**Atualização de 21/12:** o desfecho de dezembro que a rodada de 14/12 não achou,
+achado agora e verificado contra a página oficial do CADE
+(`gov.br/cade/.../cade-investigates-meta-for-ai-services-restriction-on-whatsapp`,
+atualizada 15/12) e cobertura (Meio & Mensagem, Tecnoblog, Rio Times): a
+Superintendência-Geral do CADE **instaurou processo administrativo formal** contra
+WhatsApp/Meta em 11/12/2026 (assinado sexta, publicado no Diário Oficial da União em
+14/12), com registro de que foram encontradas **"evidências de abuso de posição
+dominante e práticas restritivas"**. Isso é uma escalação real — de inquérito com
+medida preventiva (jan/2026) para processo administrativo com mérito apurado — não a
+mesma notícia recirculando: a Meta agora tem 30 dias pra apresentar defesa e arrolar
+testemunhas antes do caso ir pro tribunal do CADE decidir. Uma cobertura (Rio Times)
+registra que a investigação **não** se estende ao Muse (produto novo da própria Meta,
+estreou no Brasil início de dezembro) — sinal de que a Meta segue distinguindo "IA
+própria" de "IA de terceiro" na prática, não só no texto dos termos. Nenhum desfecho de
+mérito ainda — o processo está só instaurado, a decisão final do tribunal não tem data.
+Isso não resolve nenhuma das duas perguntas acima (tag de billing real, e o que acontece
+se o tribunal decidir a favor da Meta) — só confirma que a disputa está ativa e andando,
+não estagnada como a rodada anterior registrou.
+
 ---
 
 ### [DISCUTIR 10/15] SycoFarm: sob pressão do produtor, LLMs cedem 5x a 16x mais — exatamente o cenário que `compliance.ts` tenta barrar
@@ -463,20 +518,153 @@ canal de distribuição?
 
 ---
 
+### [DISCUTIR 8/15] O JoIA (CNA/Senar) saiu de lançamento recente para 100 mil cadastros em 96% dos municípios
+**Data:** 2026-12-21 · **Eixos:** P3 A1 D1 E1 L2
+**Fonte primária:** [CNA Brasil](https://cnabrasil.org.br/noticias/joia-ultrapassa-100-mil-cadastros-de-produtores-rurais)
+
+**O que é:** o JoIA — já arquivado nesta série em 01/09/2026 como concorrente
+confirmado, na época recém-lançado (25/08) sem números de usuário — agora reporta mais
+de 100 mil cadastros em 5.369 municípios (96% do território nacional), com análise de
+custo de produção (COE/COT) para nove cadeias incluindo café. Números são autodeclarados
+pela própria CNA, sem definição de ativação/retenção nem auditoria externa; o mecanismo
+segue sendo só reativo (nenhuma fonte menciona alerta proativo), confirmando que a
+`bets[1]` (proatividade) segue de pé como diferencial.
+
+**Por que toca este projeto:** é o mesmo concorrente institucional já decidido em 01/09
+(citar a base pública do Campo Futuro, já implementado em `api/_lib/tools/custos.ts`) —
+não há mecanismo novo pra replicar, só uma mudança de escala que muda o contexto
+competitivo: 100 mil produtores cadastrados contra o único produtor externo real da
+Stevi.
+
+**Por que isso não vira PROTOTIPAR:** é confirmação de escala de um movimento já
+conhecido, não um fato estrutural novo nem um mecanismo replicável em spike — a decisão
+de 01/09 (citar a fonte pública, não tratá-la como território exclusivo) já está
+implementada e não precisa de mudança.
+
+**A pergunta:** o JoIA já tem 100 mil cadastros e cobertura nacional oferecendo custo de
+produção de café de graça, enquanto a Stevi tem 1 produtor externo real — isso muda a
+prioridade pra acelerar o que só a Stevi tem (caderno do produtor + alerta proativo de
+geada/vazio) quando/se o projeto reabrir, ou é cedo pra reagir a um concorrente
+institucional que continua só reativo?
+
+---
+
+### [DISCUTIR 10/15] LiteLLM capta US$24,7M Série A — concorrente direto do OpenRouter, o gateway de LLM principal da Stevi
+**Data:** 2026-12-21 · **Eixos:** P3 A2 D2 E1 L2
+**Fontes primárias:** [LiteLLM — blog oficial](https://docs.litellm.ai/blog/series-a-and-platform-teams) · [Help Net Security](https://www.helpnetsecurity.com/2026/12/14/litellm-24-7-million-funding/)
+
+**O que é:** LiteLLM — gateway de IA open-source, self-host, interface
+OpenAI-compatible cobrindo 100+ provedores (incluindo Anthropic e Google) — capta
+US$24,7M em Série A liderada pela Kleiner Perkins (08/12/2026), alegando ARR acima de
+US$25M (6x em 12 meses) e uso por mais da metade da Fortune 500/1000, 500M+ pulls da
+imagem Docker. Números de crescimento e adoção são autodeclarados pela empresa ou por um
+investidor da própria rodada, sem benchmark comparativo auditável contra o OpenRouter.
+
+**Por que toca este projeto:** `api/_lib/llm.ts` é o ponto único de chamada do gateway
+PRINCIPAL de LLM da Stevi (OpenRouter), já parcialmente diversificado desde 31/08 com
+fallback direto por chave (`api/_lib/llmDirect.ts`) e chave reserva do próprio OpenRouter
+(#14) — resposta à aquisição do OpenRouter pela Stripe. O LiteLLM fala o mesmo dialeto
+OpenAI-compatible que `buildRequestBody` já monta, então tecnicamente dá pra testar, mas
+exigiria um host sempre-ligado novo (self-host), diferente do fallback direto atual que
+só precisou de uma variável de ambiente — não é plug-and-play na stack 100%
+Vercel-serverless de hoje.
+
+**Por que isso não vira PROTOTIPAR:** o score bruto (10/15) já cairia em DISCUTIR por
+conta própria; mesmo que não caísse, resiliência pura de gateway não ajuda a CONVERSAR
+COM PRODUTOR nem a DISPARAR ALERTA, e não há produtor ativo pra sentir o efeito de uma
+terceira camada de resgate.
+
+**A pergunta:** vale abrir um spike (2-4h) testando um LiteLLM self-hospedado como
+camada adicional de fallback, ou o fallback direto Anthropic/Google já em produção desde
+31/08 cobre o risco de concentração de forma suficiente pelo custo-benefício, dado que
+LiteLLM exigiria infraestrutura nova fora do Vercel serverless atual?
+
+---
+
+### [DISCUTIR 10/15] Foundation models zero-shot vencem na previsão de preço agrícola — capacidade nova, não fix do known_gap de preço
+**Data:** 2026-12-21 · **Eixos:** P2 A1 D2 E3 L2
+**Fonte primária:** [arXiv 2612.05503](https://arxiv.org/abs/2612.05503)
+
+**O que é:** benchmark que limpa uma década de preços diários de mandis APMC na Índia
+(10 culturas, 20 combinações cultura-estado) e mostra foundation models de série
+temporal zero-shot (Toto-2.0 vence em 9/10 culturas) batendo modelos deep treinados e
+baselines clássicos — ganho grande em culturas voláteis (RMSE 43% menor), desprezível em
+culturas estáveis. Em dois estudos de caso com choques reais de mercado, os modelos
+acertam a DIREÇÃO do movimento mas subestimam a magnitude em 14-28% — e os próprios
+autores admitem que os estudos de caso usam seleção post-hoc do melhor modelo, não um
+procedimento operacional real.
+
+**Por que toca este projeto:** `api/_lib/tools/prices.ts` hoje só mostra cotação ATUAL
+de futuros internacionais (Yahoo Finance não-oficial, convertida pra saca) — não existe
+previsão de preço no repo. Isto é capacidade nova (prever tendência futura), não correção
+do `known_gap` já registrado (fonte não-oficial/sem contrato da cotação atual) — são
+problemas diferentes. A conexão mais forte é estrutural: um alerta de tendência de preço
+usaria o MESMO padrão de notificação proativa que já existe pra geada/fogo
+(`api/_lib/alerts.ts`, `api/cron/monitor.ts`) — o que é o argumento real pra trazer isso
+ao Stefano, não o benchmark em si.
+
+**Por que isso não vira PROTOTIPAR:** é capacidade nova sob a `verdict_note`, que trava
+em DISCUTIR a menos que ajude a CONVERSAR ou ALERTAR — e aqui há uma complicação adicional
+de compliance: o mercado-instrumento do paper (mandi indiano em Rs/quintal) não é o mesmo
+da Stevi (futuros internacionais em USD), e o erro de magnitude de 14-28% levanta a
+pergunta se um alerta de preço cruzaria a linha de "triagem, não prescrição" que hoje só
+existe pra dose agronômica.
+
+**A pergunta:** vale abrir uma frente de "previsão de tendência de preço" acoplada ao
+loop proativo já existente, sabendo que (1) a fonte de preço física brasileira exigiria
+contrato CEPEA/ESALQ ainda inexistente, e (2) um alerta de "preço vai cair, venda agora"
+é decisão financeira, não agronômica — `compliance.ts` cobre só a segunda hoje? Ou isso
+fica parado até o flight plan ser revisto?
+
+---
+
+### [DISCUTIR 8/15] RAG visual com auto-verificação pra grounding de imagem de satélite — mecanismo que o próprio paper não comprova
+**Data:** 2026-12-21 · **Eixos:** P2 A2 D1 E2 L1
+**Fonte primária:** [arXiv 2612.24630](https://arxiv.org/abs/2612.24630)
+
+**O que é:** framework que recupera imagens de referência rotuladas (k-NN sobre
+embeddings) e roda um loop iterativo de verificação-e-revisão até um VLM confirmar sua
+própria interpretação de uso da terra contra a evidência recuperada. No UC Merced Land
+Use Dataset (42 queries, 4 backbones), accuracy sobe de 38-69% (direto) pra 90-93% (pipeline
+completo) — mas os próprios autores atribuem o ganho ao RETRIEVAL (um k-NN simples já
+chega a 92,86% sozinho), não à verificação iterativa, que só reduz alucinação em 2 dos 4
+backbones (piora nos outros 2) e custa até 534s/query.
+
+**Por que toca este projeto:** o único VLM-sobre-imagem no repo é o triage de foto de
+praga/doença em `api/_lib/reason.ts` (`identifyFromPhoto`) — o NDVI/satélite
+(`api/_lib/tools/ndvi.ts`) é 100% determinístico, sem VLM, então o paper não toca esse
+pipeline. `identifyFromPhoto` já tem grounding próprio (lookup textual no Agrofit), não
+verificação visual contra imagens de referência. O mecanismo-manchete do paper
+(verify-and-revise) não está comprovado nem dentro do próprio artigo — é o retrieval que
+funciona, não o loop.
+
+**Por que isso não vira PROTOTIPAR:** não ataca nenhum `known_gap` documentado
+(misidentificação de praga por foto nunca apareceu como queixa real nos 29 usuários), e
+mesmo que atacasse, é capacidade pura (qualidade do triage) sob a `verdict_note`.
+
+**A pergunta:** vale um spike pequeno testando só o retrieval k-NN (sem o loop de
+verificação caro e não comprovado) como camada extra de grounding sobre
+`identifyFromPhoto` — ou é generalização sem problema correspondente, já que
+misidentificação de praga nunca foi reclamação real?
+
+---
+
 ## Fila de trabalho
 
-_vazio — nada passou de PROTOTIPAR/IMPLEMENTAR nesta rodada. Nona rodada seguida (24/08,
-31/08, 07/09, 30/11, 07/12, 14/12) sem spike na campanha._
+_vazio — nada passou de PROTOTIPAR/IMPLEMENTAR nesta rodada. Décima rodada seguida (24/08,
+31/08, 07/09, 30/11, 07/12, 14/12, 21/12) sem spike na campanha._
 
 A `verdict_note` deste projeto exige que PROTOTIPAR e IMPLEMENTAR ajudem a **conversar com
-produtor** ou a **disparar alerta**. Nesta rodada, o item de maior score bruto (pipeline de
-voz agrícola, 11/15) bateria PROTOTIPAR — mas trava em DISCUTIR pela mesma razão de sempre:
-sem produtor ativo gerando voz, não há contra o que medir um spike. O voo fechou há 87 dias
-com veredito MATAR/PIVOTAR qualitativo, e o repositório está dormente (zero mensagem há 68
-dias, zero commit de engenharia há 13 semanas) — não é hora de abrir spike nenhum, é hora de
-decisão de founder sobre o que vem depois. E essa decisão, nesta rodada, pesa mais sobre o
-próprio processo do que sobre o produto: há 11 PRs de `/intel` abertas sem revisão desde
-14/set — o gargalo não é falta de achado, é falta de revisão humana do que já foi achado.
+produtor** ou a **disparar alerta**. Nesta rodada, dois itens bateriam PROTOTIPAR por score
+bruto (LiteLLM e previsão de preço, ambos 10/15) — e os dois travam em DISCUTIR pela mesma
+razão de sempre: capacidade pura (resiliência de infra, feature nova), sem produtor ativo
+pra CONVERSAR ou ALERTAR. O voo fechou há 101 dias com veredito MATAR/PIVOTAR qualitativo, e
+o repositório segue dormente (zero mensagem há 82 dias, zero commit de engenharia desde
+07/09) — não é hora de abrir spike nenhum, é hora de decisão de founder sobre o que vem
+depois. E essa decisão pesa mais sobre o próprio processo do que sobre o produto: há **14
+PRs de `/intel` abertas sem revisão desde 14/set** (contando a que esta rodada abre) — o
+gargalo não é falta de achado, é falta de revisão humana do que já foi achado, pela décima
+quarta semana seguida.
 
 **Adendo de 01/09:** os quatro itens de 31/08 foram decididos pelo Stefano no mesmo dia e
 viraram código — três PRs mesclados (#13, #14, #15). Estão no Arquivo, cada um com o que
@@ -488,6 +676,10 @@ por que o código existe.
 
 ## Radar
 
+- `2026-12-21` **Pl@ntDINO: backbone de visão (ViT-L, 289M imagens Pl@ntNet) bate BioCLIP-2 em identificar ESPÉCIE de planta — não tem número isolado de doença/praga nem pesos/código confirmados.** Modelo de fundação auto-supervisionado, +25 mAP de recuperação e +17 pontos em reconhecimento one-shot sobre o DINOv3 base em 17 benchmarks. A Stevi hoje diagnostica foto via LLM multimodal genérico (`reason.ts`), não um classificador de visão dedicado — capacidade adjacente sem known_gap correspondente no repo. [arXiv](https://arxiv.org/abs/2612.30777) · 6/15
+- `2026-12-21` **Mapa IA Brasil (MSW Capital, 3ª edição): 282 startups de IA brasileiras mapeadas captaram R$3,27 bi em 2026, mais que 2024+2025 somados.** Dado agregado de clima de investimento, não evento isolado — contexto pro porquê a busca de `funding` desta rodada achou pouco volume específico de agtech-WhatsApp em dezembro. [Convergência Digital](https://convergenciadigital.com.br/mercado/startups-brasileiras-de-inteligencia-artificial-captam-r327-bilhoes-em-2026/) · 5/15
+- `2026-12-21` **OpenRouter abre endpoints de speech-to-text em dezembro — nenhuma mudança de pricing/roteamento do Haiku/Sonnet identificada.** Mudança de capacidade da plataforma que já é o gateway principal da Stevi; não toca os modelos de texto usados hoje, mas é uma rota alternativa de transcrição não avaliada (a Stevi transcreve via Gemini, não via OpenRouter). [OpenRouter](https://openrouter.ai/docs/changelog) · 4/15
+- `2026-12-21` **Meta atualiza rate cards do WhatsApp Business por país, efetivo 01/01/2027 (quedas Índia/Indonésia, alta Colômbia) — sem confirmação de mudança específica pro Brasil nesta leitura.** Platform_dep direto (`api/_lib/transport/cloud.ts`), mas o cálculo já arquivado em 24/08 (alerta cai em `template`, delta zero; caminho conversacional ~R$0,75/produtor/mês) não muda sem dado BR concreto. [Meta for Developers](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) · 5/15
 - `2026-12-14` **Chuvas desde junho dividiram a florada do arábica no Sul de Minas em ondas irregulares; StoneX projeta -14% na safra 2027 (44,7Mi sacas), consultor fala em até 60% das áreas perdendo metade do potencial.** Puro contexto de mercado/clima no beachhead — zero produtor ativo pra alertar, nenhum arquivo do repo muda. Números vêm de partes interessadas (trading, consultor, um produtor), sem confirmação independente da Conab. [Bloomberg Línea](https://www.bloomberglinea.com.br/agro/chuvas-intensas-prejudicam-as-perspectivas-para-o-cafe-arabica-no-coracao-da-regiao-cafeeira-do-brasil/) · [CNN Brasil/Reuters, jul/2026](https://www.cnnbrasil.com.br/agro/chuvas-causam-antecipacao-de/) · 6/15
 - `2026-12-14` **Instacrops (Chile) anuncia agente gratuito via WhatsApp pra poda/geada/nutrientes + plataforma self-service de agentes.** Agtech de IoT/satélite pra clientes B2B grandes (Westfalia, Dole, Nestlé) adiciona WhatsApp porque 80% dos produtores da região já gerenciam o negócio por lá. Fonte não confirma se o alerta é proativo (como o loop de geada do Stevi) ou reativo, nem quais culturas cobre; números de performance (InstaYield, FruitTracker, InstaDrop) são autodeclarados. Segmento diferente (fruta de exportação via sensor, não produtor individual BR). [Diario Financiero](https://www.df.cl/df-lab/innovacion-y-startups/instacrops-ampliara-su-portafolio-de-agentes-de-ia-que-operan-por-whatsapp) · 5/15
 - `2026-12-14` **India-Agri-KG: camada determinística filtra propostas de LLM antes de persistir num grafo agrícola — mesmo princípio do grounding por chave do Stevi, aplicado a dado estruturado governamental indiano.** 784 distritos, 38.590 relações; "100% audita fonte" do título é impreciso — a auditoria cobre só 23.987/38.590 relações e a cobertura de proveniência por aresta é 31,5% (fonte) / 2,6% (data). Sem baseline. 5º/6º paper no Radar confirmando a mesma aposta já `settled` em 24/08 contra RAG denso — retorno marginal decrescente. [arXiv](https://arxiv.org/abs/2612.03395) · 5/15
@@ -504,7 +696,7 @@ por que o código existe.
 - `2026-11-30` **SeedAI (Petrovina Sementes): consultor de praga via WhatsApp, mas fonte bloqueou leitura automatizada e data não confirmada.** Mecanismo (texto vs. foto), escala e até o ano de publicação ficaram incertos — indício fraco aponta pra notícia de ~mar/2025 recirculando, mesmo padrão do DigiFarmz/Daz já catalogado. Vale tentar de novo com leitura manual se reaparecer. [comprerural](https://comprerural.com/ia-seedai-expert-em-sementes-ajuda-produtor-com-pragas-da-lavoura/) · 5/15
 - `2026-11-30` **John Deere lança "JD", mas só lê telemetria da própria máquina conectada — não é conselho agronômico genérico.** Perguntas fora da operação do cliente são explicitamente fora de escopo; América Latina prevista só "até fim de 2026", sem Brasil confirmado. Público (fazenda com Operations Center) estruturalmente diferente do beachhead do Stevi (5-50ha, pouca mecanização). Fonte primária bloqueou leitura automatizada (403). [DTN](https://www.dtnpf.com/agriculture/web/AG/equipment/article/2026/09/01/john-deere-launches-jd-ai-assistant) · 5/15
 - `2026-09-07` **DigiFarmz relançou "Daz" — mas é feature dentro de SaaS B2B de soja/trigo, não concorrente direto.** A data original parecia 22/09/2026 (futura); confirmada no HTML: é notícia de **set/2025**, republicada. O Daz é a camada WhatsApp de uma plataforma paga (Cropper/Linkage) de uma agtech de Champaign-IL com operação BR/EUA/Paraguai, focada em manejo fitossanitário de soja/trigo em fazendas comerciais grandes — sem café, sem gratuidade, sem sobreposição de segmento com o beachhead. Valida que "alerta proativo por WhatsApp" é padrão de indústria, não ensina mecanismo novo. [Global Crop Protection](https://globalcropprotection.com/noticias/novas-tecnologias/digifarmz-apresenta-daz-assistente-virtual-que-leva-inteligencia-artificial-ao-dia-a-dia-do-produtor-rural/) · 7/15
-- `2026-09-07` **Agro Amazônia triplica conversas com o Meta Business Agent (via Zenvia) em uma semana.** Distribuidora de insumos (subsidiária Sumitomo) roda piloto do agente nativo da Meta no WhatsApp — de 420 para 1.400+ conversas/semana. É SDR de vendas, não conselho agronômico, mas mostra a velocidade com que fornecedores de insumo estão automatizando o mesmo canal — e que a Meta já oferece agente nativo, baixando a barreira para qualquer revenda/cooperativa montar o próprio bot. [RBTV](https://rbtv.com.br/noticia/7058/agroamazonia-triplica-conversas-com-agente-de-ia) · 5/15
+- `2026-09-07` **Agro Amazônia triplica conversas com o Meta Business Agent (via Zenvia) em uma semana — atualizado 15/12: negócios fechados sobem de 9 para 15-20/semana, Zenvia produtiza o agente como "RTV".** Distribuidora de insumos (subsidiária Sumitomo) roda piloto do agente nativo da Meta no WhatsApp — de 420 para 1.400+ conversas/semana desde set. Três meses depois, o crescimento se sustentou (9→15-20 negócios/semana) e a Zenvia formalizou a função sob o rótulo comercial "RTV" (representante virtual) pra vender a outros clientes do agro, com planos de expandir pra pós-venda, agendamento de assistência técnica e cobrança de produtores. Continua sendo SDR de vendas B2B, não conselho agronômico ao produtor, e "RTV" ainda não tem segundo cliente confirmado — mas reforça, com dado mais sólido, que a barreira pra qualquer revenda/cooperativa montar bot concorrente no WhatsApp-agro está caindo. [RBTV](https://rbtv.com.br/noticia/7058/agroamazonia-triplica-conversas-com-agente-de-ia) · [AgFeed, 15/12](https://agfeed.com.br/agtech/com-faturamento-de-r-12-bi-ao-ano-zenvia-cria-rtvs-de-ia-no-whatsapp-para-crescer-no-agro) · 6/15
 - `2026-09-07` **FAIRY: motor agentic orientado a evento para soja full-season, implantado numa fazenda real.** Orquestra maquinário/drone/sensor/clima sob paradigma "tudo é evento", avaliado com 9 controladores sobre 100 safras simuladas (SIGSPATIAL 2026). Não fala de timing de notificação a humano (não duplica o item já aberto sobre horário de alerta) e exige hardware que o Stevi não tem e não vai ter neste voo. [arXiv](https://arxiv.org/abs/2609.00106) · 6/15
 - `2026-09-07` **EGT-KG: grafo de conhecimento tipado melhora QA científico em modelo pequeno — mas em domínio distante e sem transferência clara.** +12-15% sobre RAG denso em corpus de 30 papers de materiais de construção (não agronomia), ganho inconsistente entre modelos, sem código liberado. O grounding do Stevi (`api/_lib/tools/agrofit.ts`) não tem o problema que este paper resolve — é lookup determinístico sobre registro estruturado, não retrieval fragmentado. O gap real de cobertura (`reason.ts:253`, só 5 culturas) fecha com curadoria de dados, não arquitetura de retrieval. [arXiv](https://arxiv.org/abs/2609.00479) · 5/15
 - `2026-08-31` **CooperRita já tem vendor de IA (Crawly) — e é prospect nomeado do ICP do Stevi.** O iUai, lançado em jan/2026, é chatbot de marca sobre café e queijo regional, não conselho agronômico — mas mostra que uma cooperativa de café do Sul de Minas, dentro do beachhead, já assinou com um fornecedor de IA. Gancho de prospecção, não ameaça de produto. [Itatiaia](https://www.itatiaia.com.br/agro/ia-mineira-cooperativa-lanca-ferramenta-que-entende-de-queijo-e-cafe) · 6/15
