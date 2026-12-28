@@ -5,6 +5,107 @@ Append-only. Semana mais recente no topo. Cada seção segue o template do
 
 ---
 
+## Semana de 28/dez — dia 169 de 60 (108 dias após o fechamento)
+
+*Nota de processo, à frente de tudo, pela décima quarta vez: leituras reais
+desde o FECHAMENTO (11/set, veredito MATAR/PIVOTAR qualitativo) — 14/set,
+28/set, 05/out, 12/out, 19/out, 26/out, 02/nov, 09/nov, 16/nov, 23/nov,
+07/dez, 14/dez, 21/dez, hoje — **décima quarta leitura**, décima quarta vez
+pedindo a mesma coisa sem resposta: reduzir a cadência desta rotina para
+mensal ou por evento. Reli o trigger direto (`get_trigger`):
+`cron_expression: "0 12 * * 1"`, `updated_at` ainda **25/jul/2026 23:14** —
+**156 dias** sem ser tocado, a rotina continua semanal. Já se passaram **105
+dias** desde o primeiro pedido (14/set). Link de 1 clique para o Stefano:
+`https://claude.ai/code/routines/trig_01JFWNd7xgBCeJ2sydbZeiss`. Query fresca
+rodada mesmo assim, por regra da casa — **toda linha bateu idêntica às
+leituras de outubro/novembro/dezembro**, sem um único dado novo.*
+
+**Tripwire — não disparado (mesma nuance de sempre).** `git log --since="7
+days ago" --oneline | wc -l` devolve **1**: o próprio commit do memo de
+21/dez, que cai dentro desta janela de 7 dias — nenhum commit de engenharia
+novo (os últimos 8 commits em 60 dias são todos `docs(memo)`; o último
+commit de engenharia real segue sendo `830e81c`, 07/set).
+`produtores_conversados_7d` (só externos reais, decomposto por identidade):
+**0**. Pelo espírito da regra (engenharia real × conversa de produtor
+externo): **não disparado**. Lido ao pé da letra (1 commit > 0 conversas),
+seria disparado — registro os dois, como nas semanas anteriores.
+
+**Calendário:** dia **169 de 60** · **108 dias** depois de 11/set (janela
+encerrada) · gate S4 (~10/ago) passou há **140 dias**. Não há voo em curso.
+
+**Tração (total / externos reais):** `users` total **30** (idêntico desde
+início de agosto — nenhum usuário novo em mais de 140 dias). Produtor
+externo real: **1** (Gaia Tech, vouchado pelo Michel, `source='michel'`) —
+ainda exatamente 1 inbound + 1 outbound, ambos de 17/jul 21h07, **164 dias**
+desde o único contato, sem nenhuma mensagem nova. Ativos 7d: **0**.
+`produtores_conversados_7d`: **0**. `messages` nos últimos 14 dias: **0**
+linhas — nenhum produtor, teste ou founder mandou qualquer coisa. Última
+mensagem inbound de toda a base continua sendo **30/set** (Stefano
+testando), **89 dias** de silêncio total desde então. Caderno de aplicações
+(`applications`): **0** (vida toda). `farmer_alerts`: **2** (inalterado,
+`kind='teste'`, 14/08). `triage_events`: **0**. `ndvi_readings`: **2**
+(inalterado). Referrals (`referral_requests`): **5** paradas, mesmas de
+teste interno de sempre. Prospecção: **136 discovered / 113 ready / 64
+stale / 46 discarded / 8 replied** (367 total) — **idêntico** às últimas 13
+semanas, disparo continua parado. Golden set: **0/38 casos com
+`verified_by`** (reconfirmado agora, 38× `null` em
+`knowledge/goldenset/goldenset.jsonl`). Decomposição por identidade
+reconfirmada linha a linha (query fresca nos 30 `users`): **6** Simulador
+Roca (teste) · **1** sistema (`WhatsApp Business`, wa_id `1646...`) · **3**
+founders (2× Stefano — um rotulado `kind='empresa'`, outro `kind='teste'` —
++ 1× Vitória) · **20 externos**, dos quais **1** é produtor real vouchado
+(Gaia Tech) e os outros **19** são contas de empresa (revenda/consultoria/
+distribuidora) residuais da prospecção fria pausada, `source=null`,
+`channel='cloud'` — nenhuma linha nova.
+
+**Lead quente:** nenhum. `prospects.status='replied'` segue em **8** —
+mesmas linhas de sempre (revenda/consultoria/software, nenhum produtor). O
+único contato externo real (Gaia Tech) segue sem resposta há 164 dias.
+
+**Mudou no repo:** nada de engenharia — **0 commits** novos na janela de 7
+dias (o único commit que cai nela é o próprio memo de 21/dez). Não repeti a
+checagem dos envs `FOUNDER_NOTIFY_TO`/`WHATSAPP_TEMPLATE_ALERT` na Vercel:
+403 Forbidden já confirmado em leituras anteriores (bloqueio de permissão,
+não de ferramenta); insistir de novo não traz dado novo.
+
+**Decisões abertas** (dias parados a partir de hoje, 28/dez):
+- **Reduzir a cadência desta rotina (mensal ou por evento)** — pedida pela
+  primeira vez em 14/set, **105 dias** sem execução, repetida em toda
+  leitura desde então (esta é a décima quarta vez pedindo). Confirmado de
+  novo que o cron não muda há 156 dias. Link de 1 clique:
+  `https://claude.ai/code/routines/trig_01JFWNd7xgBCeJ2sydbZeiss`.
+- **Follow-up humano com Gaia Tech** — aberta desde 17/jul, **164 dias
+  parada**. A mais velha da casa.
+- **CNPJ** — aberta desde 25/jul, **156 dias parada**.
+- **Acordo escrito com Michel + assinatura dos 38 casos golden** — aberta
+  desde 25/jul, **156 dias parada**. `verified_by` = 0/38 (reconfirmado
+  nesta rodada).
+- **Envs `FOUNDER_NOTIFY_TO` / `WHATSAPP_TEMPLATE_ALERT` na Vercel** —
+  aberta desde 25/jul, **156 dias parada**, não medido de novo (403
+  Forbidden já confirmado em leituras anteriores).
+- **Checar reputação do número após o loop de eco com `Corpal Tratores`
+  (03/ago)** — sinalizado pela primeira vez no memo de 02/nov, **56 dias
+  parada**, sem confirmação de que alguém olhou o WhatsApp Manager.
+
+**As 3 prioridades da semana:**
+1. **Decidir a cadência desta rotina — 105 dias pedindo a mesma coisa de
+   graça, pela décima quarta vez.** Continua sendo um clique do Stefano no
+   link acima. O sistema não recebe uma mensagem há 89 dias; manter o memo
+   semanal é o próprio ruído que o tripwire foi desenhado para impedir.
+2. **Gaia Tech, Michel e CNPJ — 156-164 dias cada, decisão em voz alta.**
+   Ligar/visitar o Gaia Tech ou declarar a tentativa encerrada; mesma lógica
+   para Michel e para o CNPJ.
+3. **Fechar o item do `Corpal Tratores` — 56 dias desde o achado, ainda sem
+   confirmação.** 15 minutos no WhatsApp Manager checando o histórico de
+   `quality_rating` em 03/ago.
+
+**O que NÃO fazer:** nenhuma linha de código, nenhuma iteração de produto,
+nenhum disparo de prospecção. Pela décima quarta vez, parar de gerar este
+memo semanal sobre um sistema sem mensagem nova há 89 dias é a própria
+prioridade 1, não uma nota de rodapé.
+
+---
+
 ## Semana de 21/dez — dia 162 de 60 (101 dias após o fechamento)
 
 *Nota de processo, à frente de tudo, pela décima terceira vez: leituras reais
