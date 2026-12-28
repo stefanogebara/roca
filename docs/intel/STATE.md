@@ -1,114 +1,116 @@
 # Estado do repositório — Stevi (roca)
 
-> Escrito pela terceira passada do `/intel` em 2026-09-07. Janela: desde 31/08.
-> HEAD `96482cf`, branch `master`.
+> Escrito pela nona passada do `/intel` em 2026-12-28. Janela: desde 21/12
+> (data no topo da versão anterior deste arquivo).
+> HEAD no momento da leitura: `dc4ba19` (branch `master`); este arquivo é gravado
+> na branch `intel/2026-12-28`, aberta a partir da ponta da pilha de PRs de intel
+> não revisadas (`intel/2026-12-21`) com o memo de 28/12 do master mesclado por cima.
 > Reescrito a cada `/intel`. Fonte: o git e o banco, não o config.
 
 ## O parágrafo
 
-**Restam 4 dias até 11/set — o voo de 60 dias termina nesta semana — e a
-semana com mais commits da campanha inteira (58) teve zero mensagens de
-produtor.** 40 dos 58 commits não tocam `web/`; os outros 25 são iterações
-de uma única página (landing v9 → v30, mais dois checkpoints `wip`) — mais
-de vinte rodadas de crítica visual num único arquivo, na mesma semana em
-que a Fecon (1–3/09, o único evento de campo dentro da janela de decisão)
-gerou **zero** usuários novos com token `#fecon` ou `#fecon-cartaz`, apesar
-do kit ter sido enviado dias antes (`64152d6`, `527120b`). Um único usuário
-novo entrou no banco desde 31/08 — e é `kind='empresa'`, não produtor. O
-tripwire (commits > conversas com produtor) dispara pela quarta rodada
-seguida, e desta vez o excesso não é nem código de produto: é design.
+**Nada mudou — nona vez seguida que este arquivo registra a mesma coisa, décima
+quinta vez que o memo do PM do Scorecard registra.** 30 usuários, 1 produtor real
+(Gaia Tech), zero mensagem em qualquer janela recente, `farmer_alerts` parado em 2
+linhas desde 14/08. O único commit em `master` na janela inteira é o memo semanal
+do PM do Scorecard (`dc4ba19`, 28/12) — zero commit de engenharia desde `830e81c`
+(07/09), **112 dias**. O voo de 60 dias fechou há **108 dias** (11/set, veredito
+qualitativo MATAR/PIVOTAR) e o banco não recebe mensagem de ninguém há **89 dias**
+(última em 30/09). O achado mais importante da rodada não é de mercado nem de
+infra: é **de governança do próprio processo de intel**. Esta é a **décima quinta
+PR semanal de `/intel` aberta sem revisão desde 14/set** (#32, #34–#46), e o memo
+do PM do Scorecard relata, pela décima quarta vez consecutiva (desde 14/set, 105
+dias), o mesmo pedido sem resposta: reduzir a cadência da própria rotina semanal
+para mensal ou por evento. Ninguém tocou o cron do PM do Scorecard em 156 dias.
+Duas correções de housekeeping nesta rodada, nenhuma delas notícia de mercado: (1)
+um candidato de scout achou que `calendar.ts` ainda cobria só 17 das 22 UFs da
+Portaria 1.579/2026 — falso: o gap fechou em 24/08/2026 (`7e891f5`, `9de441d`,
+`d86a8a2`) e já foi arquivado em `INTEL.md` em 31/08; `intel.config.json` mantinha
+as três entradas de `known_gaps` obsoletas havia 4 meses, corrigidas nesta rodada;
+(2) `verdict_note` ainda dizia "restam 8 dias até 11/set" — corrigido pra refletir
+que o voo fechou há mais de 100 dias.
 
-## O que shipou (31/08–07/09)
+## O que shipou (21/12 → hoje)
 
-- **Diversificação de gateway fechada (PRs #13–15, já registrada na rodada
-  anterior; mesclada nesta janela).** `#13` pin `google-ai-studio` +
-  fallback direto; `#14` chave reserva do OpenRouter; `#15` alerta aos
-  fundadores quando o resgate dispara — motivado por achado da própria
-  verificação (`401 "User not found"` não contava como erro de crédito).
-- **`ce1590c` + `58a9393` — Vitória ganha munição citável.** Pergunta de
-  custo de produção ancora no boletim público do Campo Futuro (CNA/Senar);
-  estudo da FDC vira citação na conversa (não no template) com trava contra
-  atribuir número a cooperativa nominal.
-- **`64152d6` + `527120b` — kit e regra de vouch da Fecon.** Token
-  `#fecon` (houve conversa) separado de `#fecon-cartaz` (cartaz sozinho),
-  saudação que reconhece quem veio da feira. Shipado ANTES da feira
-  (1–3/09). **Resultado: zero linhas em `users.source ilike '%fecon%'`.**
-  Não há como saber pelo repo se o fundador foi e não usou o kit, ou não
-  foi — mas o código ficou sem uso na única janela em que serviria.
-- **`09ed2ce` + `fa24c86` — onboarding mais curto.** Botão nativo de
-  localização substitui pedir coordenada por texto; cultura em três toques;
-  saudação enxuta. Ajuda diretamente CONVERSAR COM PRODUTOR — mas ainda sem
-  produtor novo para testar.
-- **`0c4719b` → `232a929` (25 commits) — refação completa da landing.**
-  Sistema de design do zero, sete fotos novas, OG image, páginas
-  `/verificar` e painel, cards de WhatsApp, card "quem responde", e então
-  **v9 a v30**: vinte e três iterações visuais da mesma home em cerca de
-  quatro dias, sem que nenhuma tenha ido a um produtor. Landing não move
-  D7 nem alerta — é a categoria que o `verdict_note` teto em DISCUTIR, e
-  aqui ela consumiu mais commits do que qualquer feature da campanha.
-- **`ff679d9` — o `/intel` de 03/09** mediu o denominador real (29 usuários,
-  1 produtor, 3 farms com pin, todas `kind='teste'`) direto no
-  `intel.config.json` (`known_gaps`), sem passar pelo `STATE.md` — por isso
-  este arquivo ficou defasado seis dias até agora.
+Nada. `git log --since="2026-12-21" --all -- api/ web/ public/` devolve zero
+commits. O único commit em `master` nesta janela é `dc4ba19` — o memo semanal do
+PM do Scorecard, que por convenção desta série não conta como "shipagem".
 
 ## O que está em voo
 
-- Nada novo além do que já estava: PR #4 (scorecard 10/ago) segue DRAFT; a
-  branch órfã de 76 commits (`claude/xenodochial-moore-9dc540`) segue sem
-  PR, confirmada ainda presente no remoto (`a642bb9`).
+Nada novo de produto. A pilha de branches de intel não-mescladas **sobe de 14
+para 15** com esta rodada (confirmado via `gh api repos/.../pulls?state=open`):
+`#32`, `#34`–`#46`, cabeça em `intel/2026-09-14` até `intel/2026-12-21`, nenhuma
+revisada ou mesclada desde que `#30` (26 itens, 07/09) foi a última intel
+efetivamente integrada a `master` — **112 dias**. Há também **três** PRs de memo
+do PM do Scorecard abertas sem revisão (`#4` de 10/ago, `#31` de 07/09, `#33` de
+21/set) — fora da contagem de `/intel` porque não são a mesma série, mas mesmo
+padrão de acúmulo sem revisão humana. **18 pull requests abertas no total**,
+nenhuma tocada desde que foi aberta.
 
 ## O que morreu
 
-Nada nesta janela.
+Os três itens mais antigos de "Em aberto" (30/11: shutdown do Gemini 2.5,
+KrishokTech/`reason.ts`, MobileTime/conectividade) completaram 28 dias sem
+decisão do Stefano — passaram do limite de 21 dias da regra de envelhecimento e
+foram movidos pro Arquivo nesta passada, com nota de "envelheceu sem decisão".
+Nenhum dos três foi resolvido por fato ou por decisão; só saíram da fila ativa
+por idade.
 
-## Medição de 07/09 — o que o banco diz agora
+## Medição de 28/12 — o que o banco diz agora
 
-Consulta somente-leitura no projeto `ruuflfeqcmxpziernaop`, sem PII.
+Consulta somente-leitura no projeto `ruuflfeqcmxpziernaop`, sem PII, rodada
+direto por esta sessão.
 
-- **`users`: 30 no total (29 em 03/09 → 30 agora) — o único novo é
-  `kind='empresa'`.** Zero produtor novo, zero teste novo. `produtor` segue
-  em **1** desde o início de agosto.
-- **Mensagens desde 31/08, por `kind`: `empresa` 1 mensagem (03/09),
-  `teste` 8 mensagens (03/09). `produtor`: ZERO.** O único produtor da base
-  não mandou uma mensagem sequer na semana com mais commits da campanha.
-- **`farmer_alerts` continua com exatamente 2 linhas**, as mesmas de 14/08,
-  ambas `fire`, ambas de teste. Nenhum alerta novo, para ninguém, desde a
-  medição de 24/08.
-- **`farms.municipio`: continua zero linhas preenchidas.** O recurso de
-  1.836 municípios (`d86a8a2`, rodada anterior) segue sem nenhum alvo real
-  para resolver.
-- **`users.source ilike '%fecon%'`: zero linhas.** A Fecon aconteceu
-  (1–3/09) dentro da janela e não deixou rastro no banco.
+- **`users`: 30 no total, 1 `produtor`** (Gaia Tech) — idêntico a 21/12, idêntico
+  a agosto. Nenhum usuário novo em mais de 140 dias.
+- **Mensagens nos últimos 14 dias: ZERO**, qualquer `kind`. Última mensagem de
+  qualquer tipo: **30/09** (**89 dias** de silêncio total).
+- **`farmer_alerts`: 2 linhas, inalterado desde 14/08.**
 
 ## Estado do tripwire
 
 | Lado | Número |
 |---|---|
-| Commits nos últimos 7 dias | **58** (40 fora de `web/`, 25 só de iteração de landing) |
-| Mensagens de produtor (`kind='produtor'`) desde 31/08 | **0** — medido no banco, não estimado |
-| Usuários novos desde 31/08 | **1**, e é `kind='empresa'` |
-| `farmer_alerts` | **2 linhas, sem mudança desde 14/08** |
-| Novos usuários via `#fecon`/`#fecon-cartaz` | **0**, apesar do kit shipado e da feira ter ocorrido na janela |
-| Dias restantes até 11/set | **4** |
+| Commits em `master` nos últimos 7 dias | **1** (`dc4ba19`, memo do PM do Scorecard) |
+| Commits de engenharia/produto nos últimos 7 dias | **0** |
+| Produtores externos reais que conversaram na semana | **0** — medido direto no banco (`users.kind='produtor'` join `messages`, últimos 7 dias) |
+| Leitura ao pé da letra (commits > conversas) | 1 > 0 → **disparado** |
+| Leitura pelo espírito (engenharia × campo) | 0 × 0 → **não disparado** — os dois lados mudos |
+| Dias desde o fechamento do voo (11/set) | **108** |
+| Dias de silêncio total no banco | **89** |
+| Dias sem commit de engenharia (`api/`/`web/`/`public/`) | **112**, desde `830e81c` (07/09) |
+| PRs de `/intel`/memo abertas sem revisão | **18** no total (15 de `/intel`, contando esta, + 3 de memo PM Scorecard) |
+| Pedidos do PM do Scorecard pra reduzir a própria cadência, sem resposta | **14** (desde 14/09, 105 dias) |
 
-**Leitura qualitativa: o tripwire não só disparou — ele mudou de forma.**
-Nas rodadas anteriores o excesso era código de produto motivado por bug
-real (vazio sanitário, filtro de kind). Nesta janela, 25 dos 58 commits
-são retrabalho estético de uma página que não move nenhuma das duas
-métricas do scorecard (D7 vouchado, parceiro pagando). É "o conserto nunca
-é mais código" na sua forma mais literal: a página já funcionava em v9.
+Mesma leitura das últimas treze rodadas: o tripwire original não dispara no
+espírito da regra porque não há engenharia nem campo. Mas o número de PRs não
+revisadas — agora 18, com 15 só desta série — é, ele mesmo, uma forma de
+"commits > conversas" que a regra original não previu: trabalho (de leitura,
+não de código) continua sendo produzido e empilhado toda semana contra zero
+decisão humana. A diferença desta rodada para as anteriores não é de grau, é
+que o PRÓPRIO instrumento que mede isso (o memo do PM do Scorecard) já nomeou o
+problema 14 vezes e pediu a própria desativação/redução — e a resposta, 105
+dias depois, continua sendo silêncio.
 
 ## Divergências com o config
 
-Nenhuma foi aplicada sozinha. `bets` e `settled` só o Stefano mexe.
+Duas aplicadas nesta rodada (mecânicas, não julgamento — ver justificativa):
 
-1. **A pergunta da Fecon (`INTEL.md`, aberta 24/08) nunca foi respondida no
-   repo, e a janela em que fazia diferença já fechou.** A feira era
-   1–3/09; hoje é 07/09. Não há decisão registrada em `settled` nem
-   qualquer commit que confirme presença. O banco diz que, presença ou
-   não, **zero pessoas escanearam** com token de Fecon. Isso não é mais
-   uma pergunta em aberto — é um resultado, e vira Arquivo nesta rodada.
-2. **A deriva de migration segue sem entrada nova no `known_gaps`,** mas
-   também sem repetição nesta janela — nenhum commit de migration na
-   janela mexeu em `farms.municipio` ou schema. Sem novidade a registrar
-   aqui além do que já está no config.
+1. **Aplicado:** três entradas de `known_gaps` sobre cobertura de UF do
+   `calendar.ts`, `alertDedupKey` sem season, e `buildVazioAlertText` sem hedge
+   regional foram consolidadas numa única entrada "CORRIGIDO" — confirmado por
+   leitura direta da Portaria 1.579/2026, por `git log` (`7e891f5`, `9de441d`,
+   `d86a8a2`, todos 24/08/2026) e por teste do código atual. Mecânico porque o
+   próprio `docs/intel/INTEL.md` já registrava esse fechamento desde 31/08/2026
+   — a edição só alinha o config a um fato que o repo já documentava.
+2. **Aplicado:** `verdict_note` dizia "restam 8 dias até 11/set/2026 (contado em
+   03/09)" — fato defasado por mais de 100 dias. Corrigido para declarar que o
+   voo fechou em 11/set com veredito MATAR/PIVOTAR qualitativo. Mecânico (é só
+   a data), mas a POLÍTICA de fundo (vale ainda travar capacidade em DISCUTIR
+   com o voo fechado há tanto tempo, ou o `verdict_note` merece ser reescrito do
+   zero agora que não há "voo" para proteger?) não foi decidida — fica proposta,
+   não aplicada.
+3. **Proposto, não aplicado (`bets`/`settled` só o Stefano mexe):** nada novo
+   candidato a `settled` nesta rodada — nenhum fato novo e inequívoco surgiu que
+   justifique mexer lá.
