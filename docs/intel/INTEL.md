@@ -132,130 +132,96 @@
 > externo real da Stevi. E o achado operacional continua sendo o mesmo de sempre, só
 > maior: **a pilha de PRs de `/intel` sem revisão chega a 14** (cresceu de 13 pra 14
 > nesta mesma rodada) — décima quarta semana seguida de acúmulo sem revisão humana.
+>
+> **Nona passada (2026-12-28) — 108 dias depois do fechamento do voo.** Zero mudou
+> no banco ou no produto desde 21/12 (ver `docs/intel/STATE.md`) — confirmado de
+> novo direto no Supabase. Feed do resumo matinal veio vazio de novo (mesmo JSON de
+> 22/08); cinco scouts, ~40 candidatos brutos; nove lidos a fundo por analista.
+> **Dois DISCUTIR novos, quatro REGISTRAR novos, o resto DESCARTAR/dedup** — zero
+> PROTOTIPAR, zero IMPLEMENTAR, décima primeira rodada seguida sem spike. O achado
+> mais importante da rodada não é de mercado: **a pilha de `/intel` chega a 15 PRs
+> abertas sem revisão desde 14/set**, e o memo do PM do Scorecard registra, pela
+> décima quarta vez consecutiva (105 dias), o mesmo pedido sem resposta — reduzir a
+> própria cadência semanal. Dois achados de housekeeping, não de mercado: um
+> candidato de scout trouxe como "novidade" um gap de cobertura de UF no
+> `calendar.ts` que já estava fechado desde 24/08/2026 — `intel.config.json`
+> mantinha três entradas de `known_gaps` obsoletas havia 4 meses, corrigidas nesta
+> rodada; e o `verdict_note` ainda contava os dias até 11/set como se o voo
+> estivesse em curso — corrigido pra declarar o fechamento. Os três itens mais
+> antigos de "Em aberto" (30/11, agora com 28 dias) envelheceram sem decisão e
+> foram pro Arquivo. Dos dois DISCUTIR novos: um é sobre roteamento de LLM por
+> confiança (a própria literatura argumenta CONTRA aplicá-lo ao passo que mais
+> custaria caro na Stevi — a geração da resposta agronômica é "raciocínio", onde o
+> sinal de confiança não funciona); o outro é um scorecard acadêmico pra auditar
+> deriva de conselho agronômico de LLM, que ataca direto o known_gap do goldenset
+> nunca assinado por agrônomo.
 
 ## Em aberto — precisa de decisão do Stefano
 
-### [DISCUTIR 10/15] A API pública do Gemini agora tem data de desligar o 2.5-flash/pro — e é amanhã
-**Data:** 2026-11-30 · **Eixos:** P3 A2 D2 E2 L1
-**Fonte primária:** [Gemini API — Deprecations](https://aistudio.google.com/docs/deprecations)
+### [DISCUTIR 10/15] O scorecard acadêmico que auditaria o goldenset nunca assinado por agrônomo
+**Data:** 2026-12-28 · **Eixos:** P2 A2 D2 E2 L2
+**Fonte primária:** [AAAI/ACM AIES 2026 — Tracking AI Advisory Drift Before It Reaches the Farms](https://ojs.aaai.org/index.php/AIES/article/view/43268)
 
-**O que é:** a página oficial de deprecations da API pública do Gemini (AI Studio —
-diferente do Vertex) passou a listar `gemini-2.5-flash` e `gemini-2.5-pro` com
-**"Shutdown: December 1, 2026"** — amanhã. Antes dizia "no shutdown date announced", que
-é a premissa escrita em `api/_lib/env.ts`, `README.md`, `docs/architecture/README.md` e
-`intel.config.json`. A partir de amanhã a própria Google substitui a chamada em silêncio:
-`gemini-2.5-flash` → `gemini-3.5-flash-lite`, `gemini-2.5-pro` → `gemini-3.8-flash`, pela
-tarifa do modelo novo, sem erro e sem aviso.
+**O que é:** paper peer-reviewed (Purdue) que mede "contextual advisory reliability":
+analisa 288 respostas de 12 LLMs (3 temperaturas) a 8 perguntas reais de extensionistas
+americanos sobre água prejudicando plantas, com um scorecard indutivo que flagra quatro
+tipos de falha — claim sem suporte, omissão, enquadramento ingênuo não corrigido, e
+solução mal-enquadrada ao contexto local. A página da AAAI bloqueou leitura automatizada
+(Anubis anti-bot); o mecanismo e os números acima vieram do abstract completo + metadados
+via Semantic Scholar (DOI 10.1609/aies.v9i3.43268), não do corpo inteiro do paper — as
+taxas de erro por modelo/região não foram confirmadas.
 
-**Por que toca este projeto:** em 01/09/2026 o projeto decidiu pinar o provider
-`google-ai-studio` (`ROCA_TRANSCRIBE_PROVIDER`) especificamente **porque** a API pública
-ainda não tinha data de desligamento (só o Vertex, 16/10) — ver Arquivo, entrada de
-01/09. Esse hiato fecha agora. O pin de provider é uma camada ortogonal ao roteamento de
-modelo que a Google faz dentro do próprio endpoint — não previne nem detecta a troca. O
-canário (`api/_lib/canary.ts`, `modelChecks()`) só confirma que a resposta não é vazia,
-não qual modelo respondeu — vai continuar verde depois da troca, sem alarme falso e sem
-alarme verdadeiro. Ninguém mediu a qualidade de transcrição de voz PT-BR no modelo novo
-(mesma lacuna que a decisão de 01/09 já deixou aberta para o `gemini-2.5-flash-lite`,
-nunca testado).
+**Por que toca este projeto:** a Stevi já tem duas defesas pro mesmo risco —
+`api/_lib/compliance.ts` (gate regex anti-prescrição na saída) e `api/_lib/gym/goldeneval.ts`
+(juiz LLM cross-family contra critérios must/must_not) — mas o próprio `known_gaps` do
+config documenta que a verificação agronômica humana nunca aconteceu: os 37-38 casos de
+`knowledge/goldenset/goldenset.jsonl` têm `verified_by=null`. O paper oferece uma
+taxonomia de falha pronta pra estruturar essa lacuna antes de uma validação humana
+existir — mesmo sendo de outro país, outro risco agronômico (qualidade de água, não
+praga/dose) e sem artefato de código liberado.
 
-**Por que isso não vira PROTOTIPAR:** não há produtor ativo rodando (zero mensagem desde
-30/09, projeto pausado desde 11/09) para sentir se a transcrição piorar — a `verdict_note`
-trava capacidade pura de infraestrutura em DISCUTIR quando não há CONVERSAR ou ALERTAR
-real em jogo.
+**Por que isso não vira PROTOTIPAR:** é puramente sobre qualidade/verificação, não ajuda
+a CONVERSAR COM PRODUTOR nem a DISPARAR ALERTA — a `verdict_note` trava capacidade pura
+em DISCUTIR. E mesmo que ajudasse, o projeto está dormente há mais de 100 dias: não há
+produtor ativo recebendo conselho agora pra essa auditoria proteger.
 
-**A pergunta:** quer só que eu atualize os 4 comentários agora desatualizados (`env.ts`,
-`README.md`, `docs/architecture/README.md`, `intel.config.json`) deixando a troca correr
-no automático da Google, ou vale um spike de ~2h comparando a transcrição do fixture de
-áudio existente no modelo novo antes disso — mesmo sem ninguém pra notar se piorar?
-
-**Atualização de 07/12:** a página oficial agora rotula 01/12 como "earliest possible
-date" (não confirma categoricamente que já aconteceu), mas dois threads do fórum oficial
-do Google AI (174 e 320+ respostas) relatam que `gemini-2.5-pro` e `gemini-2.5-flash` já
-desapareceram do seletor do AI Studio — indício de transição silenciosa em curso, não
-confirmação. Achado novo e separado: a página de pricing do AI Studio mostra que os
-modelos-destino do reroteamento (`gemini-3.8-flash`, `gemini-3.6-flash`) **dobram de
-preço em 01/01/2027**. Isso não muda a pergunta acima nem o veredito — só soma pressão de
-custo futura ao mesmo hiato, caso a troca realmente já tenha começado.
-
-**Atualização de 14/12:** uma matéria desta semana (TheNextWeb) sobre reajuste de
-"Carbon" e "Argon" **não se refere a este reroute** — Carbon e Argon são codinomes do
-**Gemini 4** (linha flagship separada, sucessora do Gemini 3 Pro/Ultra), confirmado por
-múltiplas fontes independentes e por checagem no próprio repositório (nenhum arquivo cita
-Carbon, Argon ou Gemini 4). A página oficial de pricing confirma que Carbon/Argon
-subiram de US$2/US$10 para US$4/US$20 por milhão de tokens, mas isso não toca a Stevi. Os
-destinos reais do reroute que este item rastreia — `gemini-3.8-flash` e `gemini-3.6-flash`
-— seguem em US$0,75/US$3,75, com a duplicação pra US$1,50/US$7,50 ainda programada pra
-01/01/2027, sem mudança desde a Atualização de 07/12. Nenhum impacto na pergunta em aberto.
-
-**Atualização de 21/12:** fonte primária relida direto (`aistudio.google.com/docs/deprecations`,
-hoje). A página já não fala em "earliest possible date" — lista **"Shutdown: December 1,
-2026"** pros dois modelos como data firme, já passada há 20 dias, com sucessor nomeado
-pra cada um: `gemini-2.5-flash` → `gemini-3.5-flash-lite`; `gemini-2.5-pro` →
-`gemini-3.8-flash` (o mesmo destino que a Atualização de 07/12 já rastreava pro preço).
-A página é explícita que **não é quebra dura**: o modelo só deixa de ser selecionável no
-AI Studio, e toda chamada existente é redirecionada em silêncio pro sucessor, sem erro.
-Isso não muda a pergunta em aberto nem o veredito — só fecha a incerteza "já aconteceu ou
-não" que as Atualizações de 07/12 e 14/12 deixaram em aberto (threads de fórum
-contraditórios, "earliest possible date" ambíguo). Continua sem produtor ativo pra sentir
-se a transcrição em `gemini-3.5-flash-lite` piorou ou não.
+**A pergunta:** vale um spike pra retaggear os 38 casos do goldenset com a taxonomia do
+paper (claim sem suporte / omissão / enquadramento ingênuo / solução mal-enquadrada) como
+camada extra de critério must/must_not — ou isso é polimento de processo de qualidade que
+não importa enquanto a Stevi segue com zero produtor ativo?
 
 ---
 
-### [DISCUTIR 10/15] Um paper bengali resolve exatamente o modo de falha silenciosa que `reason.ts` tem hoje
-**Data:** 2026-11-30 · **Eixos:** P2 A2 D2 E2 L2
-**Fonte primária:** [KrishokTech — arXiv](https://arxiv.org/abs/2610.32817)
+### [DISCUTIR 8/15] Roteamento de LLM por confiança — a própria literatura argumenta contra aplicá-lo na Stevi
+**Data:** 2026-12-28 · **Eixos:** P2 A2 D1 E2 L1
+**Fontes primárias:** [Who Pays for Efficient Inference? — arXiv 2610.23249](https://arxiv.org/abs/2610.23249) · [Three Types of Cost-Aware LLM Routing — arXiv 2612.07500](https://arxiv.org/abs/2612.07500)
 
-**O que é:** sistema de aconselhamento agrícola em bengali que impõe uma fronteira de
-autorização **antes** da geração — regras bloqueiam pedido de alto risco (REFER), pedem a
-cultura quando a intenção está subespecificada (ASK), e **pausam quando texto e imagem
-indicam culturas diferentes (CONFIRM)** — só então a recuperação é vinculada a uma única
-cultura confirmada. Depois da geração, um verificador remove afirmações de dose que a
-evidência não sustenta. Números: violação de recuperação cross-cultura caiu de 36,5% para
-0%; detecção de conflito texto-imagem acertou 453/454 (99,8% recall); o verificador de
-dose pegou 114/118 erros inseridos (96,6% recall). Sem código/sistema publicamente
-confirmado.
+**O que é:** dois papers do mesmo movimento — quando vale escalar de um modelo LLM
+pequeno pra um grande. O primeiro mede se a confiança autorreportada de um modelo pequeno
+prediz erro: funciona em classificação de tópico (AUC 0,705) e leitura (0,612), mas cai ao
+nível de chance em conhecimento/raciocínio (AUC 0,510), sobre 42.288 predições em 72
+configurações. O segundo propõe uma taxonomia de três tipos de roteamento custo-consciente
+e avalia 8 métodos aprendidos num benchmark de 12.446 queries contra 12 LLMs, achando que
+boa predição de qualidade não garante boa decisão de roteamento.
 
-**Por que toca este projeto:** `api/_lib/reason.ts:356` hoje deixa a cultura vista pela
-VISÃO vencer em silêncio sobre a cultura que o produtor já informou — comentário no
-próprio código: *"Vision's crop wins when it saw one"*. O KrishokTech resolve exatamente
-esse caso com um passo CONFIRM explícito em vez de override silencioso. É um modo de
-falha real que o Stevi tem hoje, não hipotético — mas a filosofia do verificador de dose
-do paper (permitir dose SE evidenciada) contradiz o `settled` "nunca prescrever" da Stevi,
-então não é importável 1:1.
+**Por que toca este projeto:** a Stevi já tem arquitetura de dois níveis — Haiku classifica
+intenção em `api/_lib/router.ts`, Sonnet sempre gera a resposta final em `api/_lib/reason.ts`
+pros intents não-determinísticos — mas a escalada é regra fixa por rótulo de intenção, sem
+nenhum sinal de confiança decidindo. O próprio achado central dos papers argumenta CONTRA
+construir esse mecanismo justamente pro passo mais caro da Stevi: gerar a resposta
+agronômica final é "conhecimento/raciocínio", a categoria onde os autores medem AUC~0,51
+(chance) — ou seja, mesmo que a Stevi quisesse economizar custo tentando responder com
+Haiku e só escalar quando inseguro, a literatura sugere que o sinal não discrimina bem
+justo pro tipo de pergunta que o produtor faz.
 
-**Por que isso não vira PROTOTIPAR:** é adição pura de capacidade de compliance, sem
-produtor ativo pra testar — mesma trava da `verdict_note`.
+**Por que isso não vira PROTOTIPAR:** capacidade pura de infraestrutura de custo, sem
+produtor ativo gerando tráfego real pra otimizar — mesma trava de sempre. E o próprio
+mecanismo, se aplicado, provavelmente não funcionaria no passo que mais importa.
 
-**A pergunta:** vale abrir esse spike (trocar o override silencioso de `reason.ts:356` por
-um CONFIRM explícito) quando/se o produto voltar a ter produtor ativo — ou é precisão que
-não importa com n=1 e o projeto pausado?
-
----
-
-### [DISCUTIR 9/15] O estudo que a `audience` do config cita pra "conectividade intermitente" mede a coisa errada
-**Data:** 2026-11-30 · **Eixos:** P2 A1 D2 E2 L2
-**Fonte primária:** [MobileTime — ConectarAGRO/UFV](https://www.mobiletime.com.br/dow-jones/12/09/2025/69-das-areas-cafe-4g-5g/)
-
-**O que é:** índice de conectividade rural (ConectarAGRO + UFV) cruza polígonos de
-lavoura do SICAR com grades de cobertura da Anatel — **cobertura de antena, não uso real
-pelo celular do produtor**. Resultado: 69% das áreas de café no Brasil têm sinal 4G/5G,
-com variação grande por estado (Paraná 81,8%, Minas Gerais 67,8% — abaixo da média
-nacional —, Bahia 40,7%) e por município dentro de MG (Monte Carmelo 81,9%, Serra do
-Salitre 23%). **O estudo é de setembro/2025**, recirculado por imprensa em outubro/2026
-sem metodologia nova — mesmo padrão do item DigiFarmz/Daz já catalogado nesta série. Não
-há recorte específico para o Sul de Minas/Caparaó.
-
-**Por que toca este projeto:** a `audience` do `intel.config.json` descreve o
-produtor-alvo como tendo "conectividade intermitente", e um `known_gap` registra que a
-Stevi investiu em degradação do lado do SERVIDOR (`api/_lib/alertDelivery.ts`,
-`fallbackReply.ts`, `retry.ts`) mas nada do lado do produtor (sem fila de retentativa, sem
-detecção de celular sem sinal). Esse dado é evidência de campo — fraca, porque mede sinal
-de antena, não intermitência de uso — para calibrar se essa premissa é mesmo o atrito
-central ou se o problema real é outro (plano de dados, aparelho, confiança, hábito).
-
-**A pergunta:** antes de investir (ou decidir não investir) em fila de retentativa do
-lado do produtor, vale gastar uma conversa real pra saber qual é o atrito de fato —
-sinal ausente, ou outra coisa?
+**A pergunta:** vale guardar esse padrão de roteamento por confiança como referência pra
+quando o voo reabrir com produtor real pagando custo de LLM em escala, ou é puro ciclo de
+pesquisa sem aplicação na arquitetura atual (classificação fixa + geração sempre em
+Sonnet) — e nesse caso o item deveria ter ficado em REGISTRAR, não em DISCUTIR?
 
 ---
 
@@ -547,6 +513,15 @@ prioridade pra acelerar o que só a Stevi tem (caderno do produtor + alerta proa
 geada/vazio) quando/se o projeto reabrir, ou é cedo pra reagir a um concorrente
 institucional que continua só reativo?
 
+**Atualização de 28/12:** a própria página institucional do JoIA (`cnabrasil.org.br/projetos-e-programas/joia`)
+revela um detalhe que a cobertura de imprensa não tinha: o JoIA aceita **foto da lavoura**
+enviada pelo produtor e devolve indicativos de manejo pelo WhatsApp — diagnóstico por
+imagem, não só texto/áudio. É o mecanismo mais próximo da proposta central da Stevi
+(`api/_lib/reason.ts::identifyFromPhoto`) encontrado até agora neste concorrente. Não muda
+o score (ainda é confirmação de escala de um movimento já conhecido, não um fato
+estrutural novo), mas estreita a distância entre o que o JoIA oferece de graça e o que a
+Stevi oferece — a pergunta acima fica mais urgente, não mais fácil.
+
 ---
 
 ### [DISCUTIR 10/15] LiteLLM capta US$24,7M Série A — concorrente direto do OpenRouter, o gateway de LLM principal da Stevi
@@ -651,20 +626,21 @@ misidentificação de praga nunca foi reclamação real?
 
 ## Fila de trabalho
 
-_vazio — nada passou de PROTOTIPAR/IMPLEMENTAR nesta rodada. Décima rodada seguida (24/08,
-31/08, 07/09, 30/11, 07/12, 14/12, 21/12) sem spike na campanha._
+_vazio — nada passou de PROTOTIPAR/IMPLEMENTAR nesta rodada. Décima primeira rodada seguida
+(24/08, 31/08, 07/09, 30/11, 07/12, 14/12, 21/12, 28/12) sem spike na campanha._
 
 A `verdict_note` deste projeto exige que PROTOTIPAR e IMPLEMENTAR ajudem a **conversar com
-produtor** ou a **disparar alerta**. Nesta rodada, dois itens bateriam PROTOTIPAR por score
-bruto (LiteLLM e previsão de preço, ambos 10/15) — e os dois travam em DISCUTIR pela mesma
-razão de sempre: capacidade pura (resiliência de infra, feature nova), sem produtor ativo
-pra CONVERSAR ou ALERTAR. O voo fechou há 101 dias com veredito MATAR/PIVOTAR qualitativo, e
-o repositório segue dormente (zero mensagem há 82 dias, zero commit de engenharia desde
-07/09) — não é hora de abrir spike nenhum, é hora de decisão de founder sobre o que vem
-depois. E essa decisão pesa mais sobre o próprio processo do que sobre o produto: há **14
-PRs de `/intel` abertas sem revisão desde 14/set** (contando a que esta rodada abre) — o
-gargalo não é falta de achado, é falta de revisão humana do que já foi achado, pela décima
-quarta semana seguida.
+produtor** ou a **disparar alerta**. Nesta rodada, nenhum item bateu PROTOTIPAR nem por score
+bruto — os dois DISCUTIR novos (roteamento de LLM, 8/15; scorecard acadêmico de confiabilidade
+agronômica, 10/15) travam na própria pontuação, antes mesmo de chegar na trava da `verdict_note`.
+O voo fechou há 108 dias com veredito MATAR/PIVOTAR qualitativo, e o repositório segue
+dormente (zero mensagem há 89 dias, zero commit de engenharia desde 07/09) — não é hora de
+abrir spike nenhum, é hora de decisão de founder sobre o que vem depois. E essa decisão pesa
+cada vez mais sobre o próprio processo do que sobre o produto: há **15 PRs de `/intel`
+abertas sem revisão desde 14/set** (contando a que esta rodada abre, mais 3 PRs de memo do PM
+do Scorecard = 18 no total) — o gargalo não é falta de achado, é falta de revisão humana do
+que já foi achado, e o próprio PM do Scorecard já pediu 14 vezes pra reduzir a cadência que
+alimenta esse acúmulo, sem resposta em 105 dias.
 
 **Adendo de 01/09:** os quatro itens de 31/08 foram decididos pelo Stefano no mesmo dia e
 viraram código — três PRs mesclados (#13, #14, #15). Estão no Arquivo, cada um com o que
@@ -676,6 +652,10 @@ por que o código existe.
 
 ## Radar
 
+- `2026-12-28` **Tellia levanta US$5M (€4,3M) pre-seed: voz vira dado estruturado de campo — mesmo canal (voz por WhatsApp/ligação) que `transcribe.ts` já usa, mas pra coop/vinícola com equipe de campo, não pro pequeno produtor sozinho.** 400 mil hectares cobertos, 80% de uso diário autodeclarado em 2 meses (números só autodeclarados, sem benchmark). Toca o known_gap de `messages.intent` NULL (estruturar fala em campo é o mesmo problema), mas nenhum arquivo muda hoje — público B2B diferente do beachhead. [AgNavigator](https://www.agnavigator.com/Article/2026/09/10/tellia-raises-5m-to-make-farm-data-capture-as-easy-as-a-phone-call/) · 7/15
+- `2026-12-28` **H²MAF: dois CNNs + LLM árbitro melhoram diagnóstico de doença de planta em 4,6pp geral (63,9%→68,5% no PlantDoc), 7,6pp nos casos de conflito — mas "validação robótica de campo real" do título é avaliação offline, não robô em loop fechado.** Mecanismo incompatível com a stack da Stevi (que não tem CNN dedicado nem pipeline de treino) e sem known_gap correspondente — misidentificação de praga por foto nunca foi queixa real nos ~29 usuários. [arXiv](https://arxiv.org/abs/2608.24934) · 6/15
+- `2026-12-28` **Embrapa confirma IA própria (Gemma/DeepSeek adaptados) pra produtor rural — mas cobre batata-doce, mandioca, SAFs e aquicultura, não café, sem WhatsApp definido, prazo de 4 anos.** Mesmo padrão institucional do RAImundo já descartado em 24/08 (monitorar trimestralmente, não tratar como bloqueador) — mas é projeto DIFERENTE, não reescrita. Fecha negativamente a pergunta aberta em 30/11 sobre se Embrapa/EPAMIG estava indo pra café: ainda não. [Mundo Coop](https://mundocoop.com.br/agronegocio/embrapa-desenvolve-ia-propria-para-responder-perguntas-de-produtores-rurais-com-mais-precisao/) · 5/15
+- `2026-12-28` **Mudanças de billing em duas platform_deps, sem ação necessária hoje: Supabase remove cobrança por uso de Edge Functions (passa a limite fixo por plano) e Vercel passa a contar cron jobs como uso de Functions com limite de 100/projeto (a Stevi usa 3).** Nenhuma muda o custo real da Stevi agora (projeto dormente, zero tráfego; 3 crons bem abaixo do limite de 100). [Supabase Changelog](https://supabase.com/changelog) · [Vercel Docs](https://vercel.com/docs/cron-jobs/usage-and-pricing) · 5/15
 - `2026-12-21` **Pl@ntDINO: backbone de visão (ViT-L, 289M imagens Pl@ntNet) bate BioCLIP-2 em identificar ESPÉCIE de planta — não tem número isolado de doença/praga nem pesos/código confirmados.** Modelo de fundação auto-supervisionado, +25 mAP de recuperação e +17 pontos em reconhecimento one-shot sobre o DINOv3 base em 17 benchmarks. A Stevi hoje diagnostica foto via LLM multimodal genérico (`reason.ts`), não um classificador de visão dedicado — capacidade adjacente sem known_gap correspondente no repo. [arXiv](https://arxiv.org/abs/2612.30777) · 6/15
 - `2026-12-21` **Mapa IA Brasil (MSW Capital, 3ª edição): 282 startups de IA brasileiras mapeadas captaram R$3,27 bi em 2026, mais que 2024+2025 somados.** Dado agregado de clima de investimento, não evento isolado — contexto pro porquê a busca de `funding` desta rodada achou pouco volume específico de agtech-WhatsApp em dezembro. [Convergência Digital](https://convergenciadigital.com.br/mercado/startups-brasileiras-de-inteligencia-artificial-captam-r327-bilhoes-em-2026/) · 5/15
 - `2026-12-21` **OpenRouter abre endpoints de speech-to-text em dezembro — nenhuma mudança de pricing/roteamento do Haiku/Sonnet identificada.** Mudança de capacidade da plataforma que já é o gateway principal da Stevi; não toca os modelos de texto usados hoje, mas é uma rota alternativa de transcrição não avaliada (a Stevi transcreve via Gemini, não via OpenRouter). [OpenRouter](https://openrouter.ai/docs/changelog) · 4/15
@@ -708,6 +688,9 @@ por que o código existe.
 
 ## Arquivo
 
+- `2026-12-28` **[era DISCUTIR 10/15, aberto 30/11] Shutdown do Gemini 2.5-flash/pro — envelheceu sem decisão (28 dias).** O fato que a pergunta dependia já foi confirmado (atualização de 21/12: shutdown real em 01/12, sucessores nomeados, sem quebra dura), mas a decisão em si (atualizar 4 comentários desatualizados no repo vs. rodar spike comparando transcrição) nunca foi tomada pelo Stefano. Arquivado por idade, não por resolução — se o produto reabrir, os 4 comentários (`env.ts`, `README.md`, `docs/architecture/README.md`, `intel.config.json`) seguem desatualizados.
+- `2026-12-28` **[era DISCUTIR 10/15, aberto 30/11] KrishokTech — CONFIRM explícito pro conflito texto×imagem em `reason.ts:356` — envelheceu sem decisão (28 dias).** A pergunta sobre trocar o override silencioso por um passo de confirmação explícita segue sem resposta; nenhum scout desta rodada achou atualização sobre o paper. Arquivado por idade — reabrir se/quando houver produtor ativo pra justificar o spike.
+- `2026-12-28` **[era DISCUTIR 9/15, aberto 30/11] Estudo de conectividade rural (MobileTime/ConectarAGRO) — envelheceu sem decisão (28 dias).** A pergunta sobre gastar uma conversa real pra entender o atrito de conectividade do produtor (sinal vs. outra coisa) segue sem resposta — e com zero produtor ativo desde 30/09, ficou ainda mais hipotética. Arquivado por idade.
 - `2026-11-30` **[era DISCUTIR 11/15, aberto 07/09] Prompt logging na OpenRouter — envelheceu sem decisão (84 dias).** A pergunta ("as duas contas OpenRouter têm prompt logging desligado?") nunca foi respondida pelo Stefano. Nesta rodada apareceu um achado adjacente mas não-resolutivo: a OpenRouter admitiu incidente de dados em 8 provedores UPSTREAM (ver Radar) — nenhum deles é usado pela Stevi, então não responde a pergunta original sobre a configuração das próprias duas contas. Fica arquivada; reabrir exige checar o dashboard, não mais pesquisa.
 - `2026-09-07` **[era DISCUTIR 9/15, aberto 07/09] App do Cacau (UESC) — envelheceu sem decisão (84 dias).** A pergunta sobre se Embrapa/EPAMIG tem movimento equivalente nascendo para café segue sem resposta; nenhum scout desta rodada achou novidade sobre esse projeto específico. Arquivado por idade, não por resolução.
 - `2026-09-07` **[era DISCUTIR 8/15, aberto 07/09] Café 360 Premium — envelheceu sem decisão (84 dias).** A pergunta sobre citar ou não o app no README de posicionamento segue sem resposta do Stefano. Arquivado por idade.
